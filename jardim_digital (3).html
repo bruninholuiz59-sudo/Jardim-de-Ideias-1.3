@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jardim Digital — Brainstorm Vivo & Conexões</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Newsreader"', 'serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    },
+                    colors: {
+                        paper: {
+                            50: '#FCFAF5',
+                            100: '#F7F4EB',
+                            200: '#EFEAD8',
+                            300: '#E2D8BE',
+                            800: '#5A5344',
+                            900: '#38332A'
+                        },
+                        sage: {
+                            500: '#6B8E7B',
+                            600: '#526E5F',
+                            700: '#3D5247'
+                        },
+                        terracotta: {
+                            500: '#C86D51',
+                            600: '#A9553C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F4EB;
+            color: #38332A;
+        }
+        .paper-card {
+            background: #FCFAF5;
+            border: 1px solid #EFEAD8;
+            box-shadow: 0 4px 20px -2px rgba(56, 51, 42, 0.05);
+        }
+        /* Liquid Glass Board Background */
+        .board-liquid-glass {
+            background:
+                radial-gradient(circle at 18% 22%, rgba(107, 142, 123, 0.22), transparent 42%),
+                radial-gradient(circle at 82% 28%, rgba(200, 109, 81, 0.16), transparent 45%),
+                radial-gradient(circle at 52% 80%, rgba(234, 179, 8, 0.15), transparent 50%),
+                linear-gradient(135deg, rgba(252, 250, 245, 0.72), rgba(239, 234, 216, 0.58));
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+        /* Post-it realistic styling with folded bottom-right corner & pin */
+        .postit-note {
+            transition: box-shadow 0.2s ease, transform 0.15s ease;
+            box-shadow: 0 10px 24px -4px rgba(56, 51, 42, 0.18), 0 2px 6px rgba(56, 51, 42, 0.08);
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+            user-select: none;
+        }
+        .postit-note:hover {
+            box-shadow: 0 16px 32px -4px rgba(56, 51, 42, 0.26);
+            z-index: 30 !important;
+        }
+        /* Folded flap effect on bottom-right corner */
+        .postit-fold {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.14) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(0, 0, 0, 0.08) 100%);
+            border-top-left-radius: 4px;
+            box-shadow: -2px -2px 4px rgba(0, 0, 0, 0.08);
+            pointer-events: none;
+        }
+        /* Realistic Pushpin */
+        .postit-pin {
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #ff8a80 0%, #e11d48 55%, #881337 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            position: relative;
+        }
+        .postit-pin::after {
+            content: '';
+            position: absolute;
+            top: 13px;
+            left: 7px;
+            width: 2px;
+            height: 5px;
+            background: rgba(30, 30, 30, 0.45);
+            transform: rotate(18deg);
+        }
+        /* Graph View subtle grid */
+        .graph-bg {
+            background-color: #F6F2E7;
+            background-image: 
+                linear-gradient(to right, rgba(213, 204, 182, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(213, 204, 182, 0.25) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F7F4EB; }
+        ::-webkit-scrollbar-thumb { background: #E2D8BE; border-radius: 3px; }
+    </style>
+</head>
+<body class="h-full flex overflow-hidden font-sans antialiased relative">
+
+    <!-- Fullscreen Drag-and-Drop Overlay -->
+    <div id="global-drop-overlay" class="fixed inset-0 z-50 hidden bg-sage-700/85 backdrop-blur-md flex items-center justify-center p-6 pointer-events-none">
+        <div class="border-4 border-dashed border-paper-50 rounded-3xl p-10 text-center text-paper-50 max-w-md shadow-2xl">
+            <i data-lucide="upload-cloud" class="w-16 h-16 mx-auto mb-4 animate-bounce"></i>
+            <h3 class="font-serif text-2xl font-bold mb-2">Solte para plantar no Jardim!</h3>
+            <p class="text-sm text-paper-100/90">Suporta imagens, .html, .pdf, .doc, .txt, .mp4 e .mp3</p>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/40 z-20 hidden md:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 bg-paper-100 border-r border-paper-200 flex flex-col z-30 hidden md:flex shrink-0 h-full">
+        <div class="p-5 border-b border-paper-200 flex items-center justify-between">
+            <div>
+                <h1 class="font-serif text-2xl font-bold tracking-tight text-paper-900 italic">jardim digital</h1>
+                <p class="text-[11px] text-paper-800/60">Brainstorm vivo • Sem julgamentos</p>
+            </div>
+            <span id="sync-badge" class="text-[10px] px-2 py-0.5 bg-amber-500/15 text-amber-800 rounded-full font-semibold flex items-center gap-1" title="Sincronização automática na nuvem">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Conectando...
+            </span>
+        </div>
+        
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <!-- Views -->
+            <p class="px-3 pb-1 text-[10px] font-bold text-paper-800/50 uppercase tracking-wider">Visualizações</p>
+            
+            <button onclick="switchTab('postits')" id="nav-postits" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-sage-600 text-white shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                    <span>Mural de Post-its</span>
+                </div>
+            </button>
+
+            <button onclick="switchTab('graph')" id="nav-graph" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-paper-800 hover:bg-paper-200/60">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Visão Geral (Grafo)</span>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sage-500/15 text-sage-800 font-semibold">Zoom</span>
+            </button>
+
+            <button onclick="switchTab('grid')" id="nav-grid" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-paper-800 hover:bg-paper-200/60">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span>Todas as Ideias</span>
+            </button>
+            
+            <!-- Folders & Subfolders Section -->
+            <div class="pt-5 pb-1 px-3 flex items-center justify-between">
+                <p class="text-[10px] font-bold text-paper-800/50 uppercase tracking-wider">Campos & Projetos</p>
+                <button onclick="openFolderModal()" class="text-xs text-sage-700 hover:bg-sage-500/15 p-1 rounded-lg transition-colors flex items-center gap-1 font-semibold" title="Criar novo Campo ou Subpasta">
+                    <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> Novo
+                </button>
+            </div>
+
+            <button onclick="selectFolder('all', null)" id="folder-all-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-paper-200/80 text-paper-900 transition-colors">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-sage-700"></i>
+                    <span>Todos os Campos</span>
+                </div>
+                <span class="text-[11px] bg-paper-50 px-2 py-0.5 rounded-full text-paper-800" id="count-all">0</span>
+            </button>
+            
+            <!-- Dynamic Folder Tree Container -->
+            <div id="folders-tree" class="space-y-1 pt-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </nav>
+
+        <!-- Bottom Cloud Info -->
+        <div class="p-3.5 border-t border-paper-200 bg-paper-50/50">
+            <div class="paper-card p-3 rounded-xl space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-paper-900 flex items-center gap-1.5">
+                        <i data-lucide="cloud-check" class="w-4 h-4 text-sage-600"></i> Salvamento Automático
+                    </span>
+                </div>
+                <p class="text-[11px] text-paper-800/70 leading-snug">
+                    Cores, emojis, pastas e ideias sincronizados automaticamente em qualquer computador.
+                </p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        
+        <!-- Top Bar Header -->
+        <header class="bg-paper-50 border-b border-paper-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 z-20">
+            <div class="flex items-center gap-3">
+                <button class="md:hidden text-paper-800 p-1.5 rounded-lg hover:bg-paper-200" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-paper-900" id="header-title">Mural de Post-its</h2>
+                        <span id="active-filter-badge" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-sage-500/15 text-sage-700 font-semibold border border-sage-500/30"></span>
+                    </div>
+                    <p class="text-xs text-paper-800/60 hidden sm:block">Todo pensamento é valioso. Organize por campos, subpastas e prioridades.</p>
+                </div>
+            </div>
+
+            <!-- Priority Filter, Quick Stats & Cultivate CTA -->
+            <div class="flex items-center gap-2 overflow-x-auto py-0.5 max-w-full">
+                <select id="priority-filter" onchange="applyCurrentView()" class="bg-paper-100 border border-paper-200 text-xs font-medium text-paper-800 rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                    <option value="all">Todas Prioridades</option>
+                    <option value="alta">🔥 Alta</option>
+                    <option value="media">⭐ Média</option>
+                    <option value="livre">🌱 Normal</option>
+                </select>
+
+                <div class="bg-paper-100 px-3 py-1.5 rounded-xl border border-paper-200 text-center hidden lg:block">
+                    <span class="block text-[10px] text-paper-800/60 uppercase font-bold">Total Salvo</span>
+                    <span class="font-bold text-xs text-paper-900" id="stat-total">0 ideias</span>
+                </div>
+
+                <button onclick="openCultivateModal()" class="px-3.5 sm:px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i data-lucide="sprout" class="w-4 h-4"></i>
+                    <span>Cultivar ideia</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Global Search, Quick Filters & Ctrl+V / Drag-Drop Capture Bar -->
+        <div class="bg-paper-100/90 border-b border-paper-200 px-4 sm:px-5 py-3 z-10 space-y-2.5">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+                <!-- Global Search Input -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-paper-800/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="global-search-input" oninput="handleGlobalSearch(this.value)"
+                        placeholder="Buscar em títulos, conteúdos, resumos, palavras-chave, arquivos, pastas ou links..."
+                        class="w-full pl-10 pr-9 py-2 bg-white border border-paper-200 rounded-xl text-xs sm:text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40 shadow-2xs">
+                    <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-800/50 hover:text-paper-900 p-1">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Capture Hint (Ctrl+V & Drag-and-Drop) -->
+                <button type="button" onclick="openCultivateModal()" class="flex items-center justify-between gap-3 px-3.5 py-2 bg-paper-50 hover:bg-white border border-dashed border-sage-500/50 rounded-xl text-left text-xs text-paper-800/80 transition-all shrink-0">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="clipboard-paste" class="w-4 h-4 text-sage-600 shrink-0"></i>
+                        <span><strong>Ctrl+V</strong> para colar print/texto ou <strong>arraste arquivos</strong> aqui</span>
+                    </span>
+                    <span class="text-[11px] font-bold text-sage-700 bg-sage-500/10 px-2 py-0.5 rounded-md">+ Novo</span>
+                </button>
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+                <span class="text-paper-800/50 font-bold uppercase tracking-wider mr-1 shrink-0">Filtros rápidos:</span>
+                <button type="button" onclick="setQuickFilter('all')" id="qf-all" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-sage-600 text-white shrink-0 transition-colors">Todos</button>
+                <button type="button" onclick="setQuickFilter('attachments')" id="qf-attachments" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-paper-200/80 text-paper-800 hover:bg-paper-200 shrink-0 transition-colors">📎 Com Anexos</button>
+                <button type="button" onclick="setQuickFilter('html')" id="qf-html" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-paper-200/80 text-paper-800 hover:bg-paper-200 shrink-0 transition-colors">🌐 Arquivos .HTML</button>
+                <button type="button" onclick="setQuickFilter('links')" id="qf-links" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-paper-200/80 text-paper-800 hover:bg-paper-200 shrink-0 transition-colors">🔗 Com Links</button>
+                <button type="button" onclick="setQuickFilter('alta')" id="qf-alta" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-paper-200/80 text-paper-800 hover:bg-paper-200 shrink-0 transition-colors">🔥 Alta Prioridade</button>
+                <button type="button" onclick="setQuickFilter('edited')" id="qf-edited" class="qf-btn px-2.5 py-1 rounded-full font-semibold bg-paper-200/80 text-paper-800 hover:bg-paper-200 shrink-0 transition-colors">✏️ Editados</button>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 overflow-hidden relative">
+            
+            <!-- TAB 1: MURAL DE POST-ITS (Liquid Glass Freeform Draggable & Resizable Board) -->
+            <div id="tab-postits" class="tab-content w-full h-full overflow-auto p-5 board-liquid-glass relative">
+                <!-- Floating Board Toolbar -->
+                <div class="sticky top-0 z-40 max-w-7xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3 bg-white/65 backdrop-blur-xl px-4 py-3 rounded-2xl border border-white/70 shadow-sm">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100/90 text-amber-700 flex items-center justify-center shadow-xs">
+                            <i data-lucide="pin" class="w-4 h-4"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-serif font-bold text-base text-paper-900">Quadro Liquid Glass — Post-its Livres</h3>
+                            <p class="text-[11px] text-paper-800/75">Arraste qualquer Post-it pelo quadro, redimensione pelo canto inferior ou clique para abrir detalhes.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <button onclick="organizePostitsGrid()" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-paper-900 font-semibold border border-paper-200 shadow-2xs transition-all flex items-center gap-1.5" title="Alinhar todos os Post-its em grade">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-sage-700"></i> Organizar Grade
+                        </button>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-100/90 text-rose-800 font-semibold">🔥 Alta</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100/90 text-amber-800 font-semibold">⭐ Média</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100/90 text-emerald-800 font-semibold">🌱 Normal</span>
+                    </div>
+                </div>
+
+                <!-- Freeform Canvas for Draggable & Resizable Post-its -->
+                <div id="postits-canvas" class="relative w-full min-h-[1100px] max-w-7xl mx-auto pb-20">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- TAB 2: VISÃO GERAL - GRAPH VIEW (Interactive Pan & Zoom Mind Map) -->
+            <div id="tab-graph" class="tab-content hidden w-full h-full flex flex-col relative overflow-hidden graph-bg select-none">
+                <!-- Floating Graph Controls -->
+                <div class="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 bg-paper-50/95 backdrop-blur px-3.5 py-2 rounded-2xl border border-paper-200 shadow-md">
+                    <span class="text-xs font-bold text-paper-900 flex items-center gap-1.5">
+                        <i data-lucide="network" class="w-4 h-4 text-sage-600"></i> Visão Geral de Conexões
+                    </span>
+                    <span class="text-[11px] text-paper-800/60 hidden md:inline">• Passe o mouse sobre uma ideia para ver o resumo completo</span>
+                </div>
+
+                <!-- Expand All & Zoom Buttons -->
+                <div class="absolute bottom-5 right-5 z-20 flex items-center gap-1.5 bg-paper-50/95 backdrop-blur p-1.5 rounded-2xl border border-paper-200 shadow-lg">
+                    <button onclick="toggleGraphExpandAll()" id="btn-expand-graph" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5" title="Expandir todas as conexões e resumos no grafo">
+                        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                        <span id="expand-graph-label">Expandir Tudo</span>
+                    </button>
+                    <div class="w-px h-5 bg-paper-200 mx-0.5"></div>
+                    <button onclick="zoomGraph(-0.15)" class="p-2 rounded-xl hover:bg-paper-200 text-paper-900 transition-colors" title="Diminuir Zoom (-)">
+                        <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                    </button>
+                    <span id="graph-zoom-label" class="text-xs font-bold text-paper-800 px-2 min-w-[48px] text-center">100%</span>
+                    <button onclick="zoomGraph(0.15)" class="p-2 rounded-xl hover:bg-paper-200 text-paper-900 transition-colors" title="Aumentar Zoom (+)">
+                        <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                    </button>
+                    <div class="w-px h-5 bg-paper-200 mx-0.5"></div>
+                    <button onclick="resetGraphTransform()" class="px-2.5 py-1.5 rounded-xl hover:bg-paper-200 text-xs font-semibold text-paper-800 transition-colors" title="Centralizar Grafo">
+                        Centralizar
+                    </button>
+                </div>
+
+                <!-- Hover Tooltip Card for Graph Nodes -->
+                <div id="graph-hover-tooltip" class="fixed z-50 hidden pointer-events-none max-w-xs bg-paper-50/98 backdrop-blur-md border border-paper-300 rounded-2xl p-3.5 shadow-2xl transition-opacity duration-150">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span id="tooltip-folder" class="text-[10px] font-bold uppercase tracking-wider text-sage-700"></span>
+                        <span id="tooltip-date" class="text-[10px] text-paper-800/60"></span>
+                    </div>
+                    <h5 id="tooltip-title" class="font-serif font-bold text-sm text-paper-900 mb-1 leading-snug"></h5>
+                    <p id="tooltip-summary" class="text-xs text-paper-800/85 leading-relaxed"></p>
+                    <div id="tooltip-tags" class="flex flex-wrap gap-1 mt-2"></div>
+                </div>
+
+                <!-- Pannable & Zoomable Viewport -->
+                <div id="graph-viewport" class="w-full h-full cursor-grab active:cursor-grabbing relative overflow-hidden">
+                    <div id="graph-stage" class="absolute left-1/2 top-1/2 origin-center transition-transform duration-75" style="transform: translate(-50%, -50%) scale(1);">
+                        <svg id="graph-svg" width="3200" height="3200" viewBox="-1600 -1600 3200 3200" class="overflow-visible pointer-events-none"></svg>
+                        <div id="graph-nodes" class="absolute inset-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: GRID / LISTA COMPLETA VIEW -->
+            <div id="tab-grid" class="tab-content hidden w-full h-full overflow-y-auto p-6 bg-[#F7F4EB]">
+                <div class="max-w-6xl mx-auto">
+                    <div id="references-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-12">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: "Cultivar uma ideia" (Matches User Reference Image + Multi-file Upload) -->
+    <div id="cultivate-modal" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#FCFAF5] border border-[#EFEAD8] w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button type="button" onclick="closeCultivateModal()" class="absolute top-5 right-5 text-paper-800/60 hover:text-paper-900 bg-paper-200/70 hover:bg-paper-200 p-2.5 rounded-2xl transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <h3 class="font-serif text-3xl font-normal text-paper-900 mb-6">Cultivar uma ideia</h3>
+
+            <form id="cultivate-form" onsubmit="handleCultivateSubmit(event)" class="space-y-4">
+                <!-- Título da ideia * -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Título da ideia *</label>
+                    <input type="text" id="cult-title" required placeholder="Dê um nome para esse pensamento"
+                        class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                </div>
+
+                <!-- Ideia, resumo ou observações -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Resumo rápido</label>
+                    <input type="text" id="cult-summary" placeholder="Uma síntese curta para bater o olho no Post-it ou no Grafo..."
+                        class="w-full px-4 py-2.5 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                </div>
+
+                <!-- Conteúdo completo / Anotações -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Conteúdo completo, ideias ou observações</label>
+                    <textarea id="cult-content" rows="4" placeholder="Escreva livremente todo o conteúdo, trechos colados ou reflexões..."
+                        class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40 resize-y"></textarea>
+                </div>
+
+                <!-- Tipo & Prioridade -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1.5">Tipo</label>
+                        <select id="cult-type" class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                            <option value="Ideia">💡 Ideia</option>
+                            <option value="Referência">🔖 Referência</option>
+                            <option value="Anotação">📝 Anotação</option>
+                            <option value="Projeto">🚀 Projeto</option>
+                            <option value="Arquivo / Mídia">📎 Arquivo / Mídia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1.5">Prioridade</label>
+                        <select id="cult-priority" class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                            <option value="livre">Normal</option>
+                            <option value="media">⭐ Média</option>
+                            <option value="alta">🔥 Alta Prioridade</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Link (se houver) -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Link (se houver)</label>
+                    <input type="url" id="cult-link" placeholder="https://..."
+                        class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                </div>
+
+                <!-- Campo / pasta & Subpasta (opcional) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1.5">Campo / pasta</label>
+                        <select id="cult-folder" onchange="updateCultivateSubfolderSuggestions()" class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1.5">Subpasta (opcional)</label>
+                        <input type="text" id="cult-subfolder" list="cult-subfolder-list" placeholder="Ex.: Referências visuais"
+                            class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                        <datalist id="cult-subfolder-list"></datalist>
+                    </div>
+                </div>
+
+                <!-- Palavras-chave -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Palavras-chave (separe por vírgulas)</label>
+                    <input type="text" id="cult-keywords" placeholder="criatividade, projeto, inspiração"
+                        class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 placeholder-paper-800/45 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                </div>
+
+                <!-- Conexões com outras ideias (opcional) -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Conexões com outras ideias (opcional)</label>
+                    <select id="cult-connection" class="w-full px-4 py-3 bg-white border border-paper-200 rounded-2xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                        <option value="">Nenhuma conexão direta selecionada</option>
+                        <!-- Populated dynamically with existing ideas -->
+                    </select>
+                </div>
+
+                <!-- Upload de Arquivos (.html, .doc, .txt, .pdf, .jpg, .jpeg, .png, .gif, .mp4, .mp3) -->
+                <div>
+                    <label class="block text-xs font-bold text-paper-900 mb-1.5">Anexar arquivo ou mídia (opcional)</label>
+                    <label class="flex flex-col items-center justify-center w-full p-4 bg-white border-2 border-dashed border-paper-300 hover:border-sage-500 rounded-2xl cursor-pointer transition-colors">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-paper-800">
+                            <i data-lucide="paperclip" class="w-4 h-4 text-sage-600"></i>
+                            <span>Clique para selecionar ou cole com Ctrl+V</span>
+                        </div>
+                        <span class="text-[11px] text-paper-800/55 mt-1 text-center">Suporta: .html, .htm, .doc, .docx, .txt, .pdf, .jpg, .jpeg, .png, .gif, .mp4, .mp3</span>
+                        <input type="file" id="cult-file-input" accept=".html,.htm,.doc,.docx,.txt,.pdf,.jpg,.jpeg,.png,.gif,.mp4,.mp3,text/html,image/*,audio/*,video/*,application/pdf,text/plain" class="hidden" onchange="handleCultivateFileUpload(event)">
+                    </label>
+
+                    <!-- Attachment Preview Pill -->
+                    <div id="cult-attachment-preview" class="hidden mt-2.5 flex items-center justify-between bg-sage-500/10 border border-sage-500/25 px-3.5 py-2 rounded-xl text-xs">
+                        <div class="flex items-center gap-2 truncate">
+                            <i data-lucide="file-check" class="w-4 h-4 text-sage-700 shrink-0"></i>
+                            <span id="cult-attachment-name" class="font-semibold text-paper-900 truncate"></span>
+                        </div>
+                        <button type="button" onclick="clearCultivateAttachment()" class="text-rose-600 font-bold hover:underline ml-2">Remover</button>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-paper-200">
+                    <button type="button" onclick="closeCultivateModal()" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-paper-800 bg-paper-200/80 hover:bg-paper-200 rounded-2xl transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-sage-600 hover:bg-sage-700 rounded-2xl shadow-md transition-all flex items-center gap-2">
+                        <i data-lucide="sprout" class="w-4 h-4"></i>
+                        <span>Plantar no Jardim</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create or Edit Folder / Subfolder -->
+    <div id="folder-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="paper-card w-full max-w-md rounded-2xl p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeFolderModal()" class="absolute top-4 right-4 text-paper-800/60 hover:text-paper-900 p-1.5 rounded-full hover:bg-paper-200">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 id="folder-modal-title" class="font-serif text-xl font-bold text-paper-900 mb-1">Configurar Campo de Ideias</h3>
+            <p class="text-xs text-paper-800/70 mb-4">Personalize o ícone (emoji) e a cor que será aplicada automaticamente nos Post-its deste projeto.</p>
+            
+            <form onsubmit="handleSaveFolderForm(event)" class="space-y-4">
+                <input type="hidden" id="editing-folder-id" value="">
+
+                <div id="create-type-wrapper">
+                    <label class="block text-xs font-bold text-paper-800 uppercase mb-1">O que deseja criar?</label>
+                    <select id="folder-create-type" onchange="toggleParentFolderField()" class="w-full px-3 py-2 bg-paper-50 border border-paper-200 rounded-xl text-sm">
+                        <option value="folder">📁 Novo Campo / Projeto Principal</option>
+                        <option value="subfolder">📂 Nova Subpasta dentro de um Campo</option>
+                    </select>
+                </div>
+
+                <div id="parent-folder-wrapper" class="hidden">
+                    <label class="block text-xs font-bold text-paper-800 uppercase mb-1">Campo Principal</label>
+                    <select id="parent-folder-select" class="w-full px-3 py-2 bg-paper-50 border border-paper-200 rounded-xl text-sm">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-paper-800 uppercase mb-1">Nome do Campo ou Subpasta</label>
+                    <input type="text" id="new-folder-name" required placeholder="Ex: Faculdade, Projeto Alpha, Estudos..." 
+                        class="w-full px-3.5 py-2 bg-paper-50 border border-paper-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+
+                <!-- Emoji Picker for Project/Folder -->
+                <div id="folder-emoji-wrapper">
+                    <label class="block text-xs font-bold text-paper-800 uppercase mb-1.5">Ícone do Projeto (Emoji)</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="selected-emoji-preview" class="w-10 h-10 rounded-xl bg-paper-100 border border-paper-300 flex items-center justify-center text-xl shadow-inner">💼</span>
+                        <input type="text" id="folder-emoji-input" value="💼" maxlength="4" oninput="syncEmojiPreview(this.value)" placeholder="Emoji"
+                            class="w-20 px-3 py-2 bg-paper-50 border border-paper-200 rounded-xl text-center text-base focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <span class="text-[11px] text-paper-800/60">Escolha abaixo ou digite qualquer emoji</span>
+                    </div>
+                    <div id="emoji-preset-grid" class="grid grid-cols-8 gap-1.5 p-2 bg-paper-100 rounded-xl border border-paper-200 max-h-28 overflow-y-auto">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Color Wheel + 10 Saved Swatches -->
+                <div id="folder-color-wrapper">
+                    <label class="block text-xs font-bold text-paper-800 uppercase mb-1.5">Cor Automática dos Post-its</label>
+                    
+                    <!-- 10 Predefined Swatches -->
+                    <div id="color-swatches-grid" class="grid grid-cols-5 gap-2 mb-3">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Chromatic Color Wheel Picker -->
+                    <div class="flex items-center justify-between bg-paper-100 px-3 py-2 rounded-xl border border-paper-200">
+                        <div class="flex items-center gap-2.5">
+                            <input type="color" id="folder-color-wheel" value="#FEF08A" oninput="selectCustomHexColor(this.value)" 
+                                class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent p-0">
+                            <div>
+                                <span class="block text-xs font-semibold text-paper-900">Círculo Cromático Livre</span>
+                                <span class="block text-[10px] text-paper-800/60" id="selected-color-name">Amarelo (#FEF08A)</span>
+                            </div>
+                        </div>
+                        <span id="postit-color-sample" class="px-2.5 py-1 rounded text-[11px] font-bold shadow-sm border border-black/10" style="background-color: #FEF08A; color: #1F2937;">
+                            Prévia Post-it
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeFolderModal()" class="px-4 py-2 text-xs font-semibold text-paper-800 bg-paper-200 rounded-xl hover:bg-paper-300">Cancelar</button>
+                    <button type="submit" id="folder-modal-submit-btn" class="px-4 py-2 text-xs font-semibold text-white bg-sage-600 rounded-xl hover:bg-sage-700">Salvar Campo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Idea Details & Full Editor -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="paper-card w-full max-w-2xl rounded-3xl p-5 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 text-paper-800/60 hover:text-paper-900 bg-paper-200/70 hover:bg-paper-200 p-2 rounded-full transition-colors z-10">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-paper-900 text-paper-50 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message" class="text-xs sm:text-sm font-medium">Salvo automaticamente!</span>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 10 Saved Color Presets requested by user
+        const COLOR_PRESETS = [
+            { name: 'Branco',   hex: '#FFFFFF' },
+            { name: 'Cinza',    hex: '#E5E7EB' },
+            { name: 'Preto',    hex: '#1F2937' },
+            { name: 'Azul',     hex: '#DBEAFE' },
+            { name: 'Verde',    hex: '#DCFCE7' },
+            { name: 'Amarelo',  hex: '#FEF08A' },
+            { name: 'Laranja',  hex: '#FED7AA' },
+            { name: 'Vermelho', hex: '#FECACA' },
+            { name: 'Roxo',     hex: '#E9D5FF' },
+            { name: 'Marrom',   hex: '#D6C3B3' }
+        ];
+
+        // Curated Emoji Menu for Projects
+        const PROJECT_EMOJIS = [
+            '💼', '📚', '🎓', '💡', '🚀', '🎨', '🧠', '📝',
+            '💻', '🔬', '🌱', '🎯', '📌', '🗂️', '✨', '🛠️',
+            '📊', '🎬', '🎵', '🌍', '🏠', '❤️', '⚡', '🧩'
+        ];
+
+        // Legacy color name fallback helper
+        function resolveFolderHex(colorValue) {
+            if (!colorValue) return '#FEF08A';
+            if (colorValue.startsWith('#')) return colorValue;
+            const legacyMap = {
+                yellow: '#FEF08A',
+                green: '#DCFCE7',
+                blue: '#DBEAFE',
+                pink: '#FBCFE8',
+                amber: '#FED7AA'
+            };
+            return legacyMap[colorValue] || '#FEF08A';
+        }
+
+        // Calculate legible contrast text color (dark text for light post-its, white text for dark/black post-its)
+        function getContrastTheme(hexColor) {
+            const hex = resolveFolderHex(hexColor).replace('#', '');
+            const r = parseInt(hex.substring(0, 2), 16) || 240;
+            const g = parseInt(hex.substring(2, 4), 16) || 240;
+            const b = parseInt(hex.substring(4, 6), 16) || 200;
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const isDark = luminance < 0.45;
+            return {
+                isDark,
+                textMain: isDark ? '#F9FAFB' : '#1F2937',
+                textMuted: isDark ? 'rgba(249, 250, 251, 0.78)' : 'rgba(31, 41, 55, 0.75)',
+                borderSubtle: isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.10)',
+                badgeBg: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.08)'
+            };
+        }
+
+        // Default initial folders with emojis and hex colors
+        const DEFAULT_FOLDERS = [
+            { id: 'trabalho', name: 'Trabalho', emoji: '💼', color: '#DBEAFE', subfolders: ['Projetos', 'Reuniões', 'Referências'] },
+            { id: 'estudos', name: 'Estudos & Curso', emoji: '📚', color: '#FEF08A', subfolders: ['Resumos', 'Artigos', 'Exercícios'] },
+            { id: 'escola', name: 'Escola / Faculdade', emoji: '🎓', color: '#DCFCE7', subfolders: ['TCC', 'Anotações'] },
+            { id: 'criativo', name: 'Ideias Criativas', emoji: '💡', color: '#E9D5FF', subfolders: ['Conteúdo', 'Design'] }
+        ];
+
+        const SAMPLE_IDEAS = [
+            {
+                id: 'seed-1',
+                title: 'Estruturar apresentação do próximo trimestre com storytelling visual',
+                url: '',
+                folderId: 'trabalho',
+                subfolder: 'Projetos',
+                priority: 'alta',
+                summary: 'Usar menos texto nos slides e focar em 3 pilares principais com metáforas visuais.',
+                whyKeep: 'Excelente direção para engajar a equipe logo nos primeiros 5 minutos.',
+                createdAt: '17/11/2026 às 14:20',
+                timestamp: 1700000001000,
+                image: null
+            },
+            {
+                id: 'seed-2',
+                title: 'Técnica de estudo ativo: explicar o conceito em voz alta sem consultar notas',
+                url: '',
+                folderId: 'estudos',
+                subfolder: 'Resumos',
+                priority: 'media',
+                summary: 'Método Feynman aplicado após cada módulo do curso para fixação profunda.',
+                whyKeep: 'Ajuda a identificar lacunas reais de entendimento antes da prova.',
+                createdAt: '16/11/2026 às 19:45',
+                timestamp: 1700000000000,
+                image: null
+            },
+            {
+                id: 'seed-3',
+                title: 'Criar série de post-its digitais conectando referências de livros e filmes',
+                url: '',
+                folderId: 'criativo',
+                subfolder: 'Conteúdo',
+                priority: 'livre',
+                summary: 'Semente de ideia para transformar anotações soltas em um mapa visual vivo.',
+                whyKeep: 'Toda ideia pequena pode virar um grande projeto no futuro.',
+                createdAt: '15/11/2026 às 10:12',
+                timestamp: 1699999999000,
+                image: null
+            }
+        ];
+
+        // App State
+        let state = {
+            folders: [...DEFAULT_FOLDERS],
+            ideas: [...SAMPLE_IDEAS],
+            activeTab: 'postits',
+            selectedFolder: 'all',
+            selectedSubfolder: null,
+            searchQuery: '',
+            quickFilter: 'all',
+            currentAttachment: null, // { name, mime, dataUrl }
+            editAttachment: null,
+            editingIdeaId: null,
+            selectedModalColor: '#FEF08A',
+            graphTransform: { x: 0, y: 0, scale: 1 },
+            graphExpandedAll: false,
+            user: null,
+            db: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'jardim-digital-vivo'
+        };
+
+        // Format current date/time in pt-BR
+        function getFormattedNow() {
+            const now = new Date();
+            const date = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            return `${date} às ${time}`;
+        }
+
+        // Initialize Cloud Sync (Firestore)
+        async function initCloudStorage() {
+            const syncBadge = document.getElementById('sync-badge');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error("Configuração de nuvem indisponível no modo offline.");
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+                state.db = db;
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    state.user = user;
+                    syncBadge.className = "text-[10px] px-2 py-0.5 bg-emerald-500/15 text-emerald-800 rounded-full font-semibold flex items-center gap-1";
+                    syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nuvem Ativa`;
+                    subscribeToCloudData();
+                });
+            } catch (err) {
+                console.warn("Rodando em memória:", err);
+                syncBadge.className = "text-[10px] px-2 py-0.5 bg-paper-200 text-paper-800 rounded-full font-semibold flex items-center gap-1";
+                syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span> Sessão Ativa`;
+                renderAll();
+            }
+        }
+
+        // Listen to realtime updates from Firestore (Public shared garden path so opening on another computer keeps everything!)
+        function subscribeToCloudData() {
+            if (!state.user || !state.db) return;
+
+            const ideasCol = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'garden_ideas');
+            const foldersCol = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'garden_folders');
+
+            onSnapshot(foldersCol, (snapshot) => {
+                if (!snapshot.empty) {
+                    const loadedFolders = [];
+                    snapshot.forEach(docSnap => loadedFolders.push(docSnap.data()));
+                    loadedFolders.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                    state.folders = loadedFolders;
+                } else {
+                    // Seed default folders to cloud once
+                    DEFAULT_FOLDERS.forEach((f, idx) => saveFolderToCloud({ ...f, order: idx }));
+                }
+                renderAll();
+            }, (error) => console.error("Erro ao sincronizar pastas:", error));
+
+            onSnapshot(ideasCol, (snapshot) => {
+                if (!snapshot.empty) {
+                    const loadedIdeas = [];
+                    snapshot.forEach(docSnap => loadedIdeas.push(docSnap.data()));
+                    // Sort newest first in memory
+                    loadedIdeas.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    state.ideas = loadedIdeas;
+                } else {
+                    // Seed sample ideas once
+                    SAMPLE_IDEAS.forEach(idea => saveIdeaToCloud(idea));
+                }
+                renderAll();
+            }, (error) => console.error("Erro ao sincronizar ideias:", error));
+        }
+
+        async function saveIdeaToCloud(idea) {
+            if (!state.user || !state.db) return;
+            try {
+                const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'garden_ideas', String(idea.id));
+                await setDoc(ref, idea);
+            } catch (e) {
+                console.error("Erro ao salvar ideia:", e);
+            }
+        }
+
+        async function deleteIdeaFromCloud(ideaId) {
+            if (!state.user || !state.db) return;
+            try {
+                const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'garden_ideas', String(ideaId));
+                await deleteDoc(ref);
+            } catch (e) {
+                console.error("Erro ao remover ideia:", e);
+            }
+        }
+
+        async function saveFolderToCloud(folder) {
+            if (!state.user || !state.db) return;
+            try {
+                const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'garden_folders', String(folder.id));
+                await setDoc(ref, folder);
+            } catch (e) {
+                console.error("Erro ao salvar campo:", e);
+            }
+        }
+
+        // Reorder Folders (Up / Down)
+        window.moveFolderOrder = async function(folderId, direction) {
+            const idx = state.folders.findIndex(f => f.id === folderId);
+            if (idx === -1) return;
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= state.folders.length) return;
+
+            const temp = state.folders[idx];
+            state.folders[idx] = state.folders[targetIdx];
+            state.folders[targetIdx] = temp;
+
+            state.folders.forEach((f, i) => { f.order = i; });
+            renderAll();
+            await Promise.all(state.folders.map(f => saveFolderToCloud(f)));
+            showToast('Ordem dos campos atualizada!');
+        };
+
+        // Reorder Subfolders inside a Folder (Up / Down)
+        window.moveSubfolderOrder = async function(folderId, subIndex, direction) {
+            const folder = state.folders.find(f => f.id === folderId);
+            if (!folder || !Array.isArray(folder.subfolders)) return;
+            const targetIdx = subIndex + direction;
+            if (targetIdx < 0 || targetIdx >= folder.subfolders.length) return;
+
+            const temp = folder.subfolders[subIndex];
+            folder.subfolders[subIndex] = folder.subfolders[targetIdx];
+            folder.subfolders[targetIdx] = temp;
+
+            renderAll();
+            await saveFolderToCloud(folder);
+            showToast('Ordem das subpastas atualizada!');
+        };
+
+        // Render Sidebar Folders & Subfolders with Reorder Controls
+        function renderSidebarFolders() {
+            const tree = document.getElementById('folders-tree');
+            tree.innerHTML = '';
+
+            document.getElementById('count-all').innerText = state.ideas.length;
+            document.getElementById('stat-total').innerText = `${state.ideas.length} ${state.ideas.length === 1 ? 'ideia' : 'ideias'}`;
+
+            state.folders.forEach((folder, folderIdx) => {
+                const folderIdeasCount = state.ideas.filter(i => i.folderId === folder.id).length;
+                const isSelected = state.selectedFolder === folder.id && !state.selectedSubfolder;
+                const folderHex = resolveFolderHex(folder.color);
+                const folderEmoji = folder.emoji || '📁';
+
+                // Render folder item in sidebar
+                const wrapper = document.createElement('div');
+                wrapper.className = 'space-y-0.5';
+
+                const row = document.createElement('div');
+                row.className = `w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-medium transition-colors group ${
+                    isSelected ? 'bg-sage-600 text-white shadow-sm' : 'text-paper-800 hover:bg-paper-200/60'
+                }`;
+
+                const mainClickArea = document.createElement('button');
+                mainClickArea.type = 'button';
+                mainClickArea.onclick = () => selectFolder(folder.id, null);
+                mainClickArea.className = 'flex items-center gap-2 truncate flex-1 text-left';
+                mainClickArea.innerHTML = `
+                    <span class="w-3 h-3 rounded-full shrink-0 border border-black/20 shadow-xs" style="background-color: ${folderHex};"></span>
+                    <span class="text-sm leading-none">${folderEmoji}</span>
+                    <span class="truncate">${folder.name}</span>
+                `;
+
+                const rightActions = document.createElement('div');
+                rightActions.className = 'flex items-center gap-0.5 shrink-0';
+                rightActions.innerHTML = `
+                    <div class="opacity-0 group-hover:opacity-100 flex items-center transition-opacity">
+                        <button type="button" onclick="event.stopPropagation(); moveFolderOrder('${folder.id}', -1)" ${folderIdx === 0 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-black/10 disabled:opacity-25" title="Mover campo para cima">
+                            <i data-lucide="chevron-up" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); moveFolderOrder('${folder.id}', 1)" ${folderIdx === state.folders.length - 1 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-black/10 disabled:opacity-25" title="Mover campo para baixo">
+                            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); openEditFolderModal('${folder.id}')" class="p-1 rounded hover:bg-black/10" title="Editar cor e ícone do projeto">
+                            <i data-lucide="palette" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <span class="text-[10px] px-1.5 py-0.5 ml-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-paper-200 text-paper-800'}">${folderIdeasCount}</span>
+                `;
+
+                row.appendChild(mainClickArea);
+                row.appendChild(rightActions);
+                wrapper.appendChild(row);
+
+                // Subfolders list with Reorder Controls
+                if (folder.subfolders && folder.subfolders.length > 0) {
+                    const subList = document.createElement('div');
+                    subList.className = 'pl-4 space-y-0.5 border-l border-paper-300/70 ml-4 my-0.5';
+
+                    folder.subfolders.forEach((sub, subIdx) => {
+                        const subCount = state.ideas.filter(i => i.folderId === folder.id && i.subfolder === sub).length;
+                        const isSubSelected = state.selectedFolder === folder.id && state.selectedSubfolder === sub;
+
+                        const subRow = document.createElement('div');
+                        subRow.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[11px] transition-colors group/sub ${
+                            isSubSelected ? 'bg-sage-500/20 text-sage-800 font-bold' : 'text-paper-800/75 hover:bg-paper-200/50'
+                        }`;
+
+                        subRow.innerHTML = `
+                            <button type="button" onclick="selectFolder('${folder.id}', '${sub.replace(/'/g, "\\'")}')" class="truncate flex items-center gap-1.5 flex-1 text-left">
+                                <i data-lucide="corner-down-right" class="w-3 h-3 opacity-50 shrink-0"></i>
+                                <span class="truncate">${sub}</span>
+                            </button>
+                            <div class="flex items-center gap-0.5 shrink-0">
+                                <div class="opacity-0 group-hover/sub:opacity-100 flex items-center transition-opacity">
+                                    <button type="button" onclick="event.stopPropagation(); moveSubfolderOrder('${folder.id}', ${subIdx}, -1)" ${subIdx === 0 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-black/10 disabled:opacity-25" title="Subir subpasta">
+                                        <i data-lucide="chevron-up" class="w-2.5 h-2.5"></i>
+                                    </button>
+                                    <button type="button" onclick="event.stopPropagation(); moveSubfolderOrder('${folder.id}', ${subIdx}, 1)" ${subIdx === folder.subfolders.length - 1 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-black/10 disabled:opacity-25" title="Descer subpasta">
+                                        <i data-lucide="chevron-down" class="w-2.5 h-2.5"></i>
+                                    </button>
+                                </div>
+                                <span class="text-[10px] opacity-70 ml-1">${subCount}</span>
+                            </div>
+                        `;
+                        subList.appendChild(subRow);
+                    });
+
+                    wrapper.appendChild(subList);
+                }
+
+                tree.appendChild(wrapper);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Helper to render attachment preview inside Post-it / Grid / Modal
+        function renderAttachmentSnippet(idea, compact = true) {
+            const att = idea.attachment || (idea.image ? { name: 'Imagem anexada', mime: 'image/png', dataUrl: idea.image } : null);
+            if (!att) return '';
+
+            const mime = (att.mime || '').toLowerCase();
+            const fileNameLower = (att.name || '').toLowerCase();
+
+            if (mime.startsWith('image/')) {
+                return `
+                    <div class="mb-2.5 rounded overflow-hidden ${compact ? 'h-24' : 'max-h-72'} bg-black/5 border border-black/10">
+                        <img src="${att.dataUrl}" alt="${att.name}" class="w-full h-full ${compact ? 'object-cover' : 'object-contain'}">
+                    </div>
+                `;
+            }
+            if (mime.includes('html') || fileNameLower.endsWith('.html') || fileNameLower.endsWith('.htm')) {
+                return compact
+                    ? `<div class="mb-2 px-2.5 py-1.5 rounded bg-amber-500/20 text-[11px] font-bold flex items-center gap-1.5 truncate"><i data-lucide="code-2" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${att.name}</span></div>`
+                    : `<div class="mb-4 rounded-2xl border border-paper-300 overflow-hidden bg-white">
+                        <div class="px-3.5 py-2 bg-paper-100 border-b border-paper-200 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-paper-900 flex items-center gap-1.5 truncate"><i data-lucide="code-2" class="w-4 h-4 text-sage-700 shrink-0"></i> ${att.name}</span>
+                            <a href="${att.dataUrl}" download="${att.name}" class="px-3 py-1 bg-sage-600 text-white rounded-lg text-xs font-semibold hover:bg-sage-700 shrink-0">Baixar .HTML</a>
+                        </div>
+                        <iframe src="${att.dataUrl}" sandbox="allow-scripts" class="w-full h-64 bg-white border-0"></iframe>
+                       </div>`;
+            }
+            if (mime.startsWith('video/')) {
+                return compact
+                    ? `<div class="mb-2 px-2.5 py-1.5 rounded bg-black/10 text-[11px] font-semibold flex items-center gap-1.5 truncate"><i data-lucide="video" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${att.name}</span></div>`
+                    : `<div class="mb-4 rounded-xl overflow-hidden bg-black"><video src="${att.dataUrl}" controls class="w-full max-h-64"></video></div>`;
+            }
+            if (mime.startsWith('audio/')) {
+                return compact
+                    ? `<div class="mb-2 px-2.5 py-1.5 rounded bg-black/10 text-[11px] font-semibold flex items-center gap-1.5 truncate"><i data-lucide="music" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${att.name}</span></div>`
+                    : `<div class="mb-4 p-3 rounded-xl bg-paper-100 border border-paper-200"><p class="text-xs font-semibold mb-1.5">🎵 ${att.name}</p><audio src="${att.dataUrl}" controls class="w-full"></audio></div>`;
+            }
+            // Document (.pdf, .doc, .docx, .txt)
+            return compact
+                ? `<div class="mb-2 px-2.5 py-1.5 rounded bg-black/10 text-[11px] font-semibold flex items-center gap-1.5 truncate"><i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${att.name}</span></div>`
+                : `<div class="mb-4 p-3.5 rounded-xl bg-paper-100 border border-paper-200 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 truncate">
+                        <i data-lucide="file-text" class="w-5 h-5 text-sage-700 shrink-0"></i>
+                        <span class="text-xs font-bold text-paper-900 truncate">${att.name}</span>
+                    </div>
+                    <a href="${att.dataUrl}" download="${att.name}" class="px-3 py-1.5 bg-sage-600 text-white rounded-lg text-xs font-semibold hover:bg-sage-700 shrink-0">Baixar Arquivo</a>
+                   </div>`;
+        }
+
+        // Render Freeform Draggable & Resizable Post-its on Liquid Glass Board
+        function renderPostits() {
+            const canvas = document.getElementById('postits-canvas');
+            const filtered = getFilteredIdeas();
+            canvas.innerHTML = '';
+
+            if (filtered.length === 0) {
+                canvas.innerHTML = `
+                    <div class="py-16 text-center bg-white/60 backdrop-blur-md rounded-3xl border border-dashed border-paper-300 max-w-xl mx-auto mt-8">
+                        <i data-lucide="sticky-note" class="w-10 h-10 mx-auto mb-2 text-sage-600/60"></i>
+                        <p class="font-serif text-lg font-bold text-paper-900">Nenhuma ideia neste espaço ainda</p>
+                        <p class="text-xs text-paper-800/70 mt-1 mb-4">Clique em "Cultivar uma ideia" para fixar seu primeiro Post-it no quadro Liquid Glass!</p>
+                        <button onclick="openCultivateModal()" class="px-4 py-2 bg-sage-600 text-white text-xs font-semibold rounded-xl shadow-sm hover:bg-sage-700">+ Cultivar uma ideia</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const canvasWidth = canvas.clientWidth || 1040;
+            const defaultW = 265;
+            const defaultH = 250;
+            const gap = 24;
+            const cols = Math.max(1, Math.floor((canvasWidth + gap) / (defaultW + gap)));
+            let maxBottom = 700;
+
+            filtered.forEach((idea, index) => {
+                const folder = state.folders.find(f => f.id === idea.folderId) || { name: 'Geral', emoji: '💡', color: '#FEF08A' };
+                const bgHex = resolveFolderHex(folder.color);
+                const theme = getContrastTheme(bgHex);
+                const folderEmoji = folder.emoji || '📁';
+
+                // Default auto-grid position if user hasn't dragged it yet
+                const col = index % cols;
+                const row = Math.floor(index / cols);
+                const posX = typeof idea.posX === 'number' ? idea.posX : col * (defaultW + gap);
+                const posY = typeof idea.posY === 'number' ? idea.posY : row * (defaultH + gap);
+                const width = typeof idea.width === 'number' ? idea.width : defaultW;
+                const height = typeof idea.height === 'number' ? idea.height : defaultH;
+
+                maxBottom = Math.max(maxBottom, posY + height + 80);
+
+                const priorityBadge = {
+                    alta: `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow-sm">🔥 Alta</span>`,
+                    media: `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold shadow-sm">⭐ Média</span>`,
+                    livre: `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: ${theme.badgeBg}; color: ${theme.textMain};">🌱 Normal</span>`
+                }[idea.priority || 'livre'];
+
+                const card = document.createElement('div');
+                card.className = 'postit-note rounded-sm p-5 flex flex-col justify-between cursor-grab active:cursor-grabbing absolute';
+                card.style.left = `${posX}px`;
+                card.style.top = `${posY}px`;
+                card.style.width = `${width}px`;
+                card.style.height = `${height}px`;
+                card.style.backgroundColor = bgHex;
+                card.style.color = theme.textMain;
+                card.style.borderTop = `1px solid ${theme.borderSubtle}`;
+                card.style.borderLeft = `1px solid ${theme.borderSubtle}`;
+
+                card.innerHTML = `
+                    <!-- Realistic Pushpin at top center -->
+                    <div class="mx-auto -mt-2.5 mb-2 flex justify-center pointer-events-none">
+                        <div class="postit-pin"></div>
+                    </div>
+                    
+                    <div class="flex-1 overflow-hidden flex flex-col">
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider truncate flex items-center gap-1" style="color: ${theme.textMuted};">
+                                <span>${folderEmoji}</span>
+                                <span class="truncate">${folder.name}${idea.subfolder ? ` / ${idea.subfolder}` : ''}</span>
+                            </span>
+                            ${priorityBadge}
+                        </div>
+
+                        ${renderAttachmentSnippet(idea, true)}
+
+                        <h4 class="font-hand text-2xl font-bold leading-tight mb-1.5 line-clamp-2" style="color: ${theme.textMain};">${idea.title}</h4>
+                        <p class="text-xs leading-relaxed overflow-y-auto pr-1 flex-1" style="color: ${theme.textMuted};">${idea.summary}</p>
+                    </div>
+
+                    <div class="mt-3 pt-2 pr-4 flex items-center justify-between text-[10px] font-medium shrink-0" style="border-top: 1px solid ${theme.borderSubtle}; color: ${theme.textMuted};">
+                        <span class="flex items-center gap-1 truncate" title="Criada em ${idea.createdAt}${idea.updatedAt ? ' • Editada em ' + idea.updatedAt : ''}">
+                            <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i> ${idea.createdAt}${idea.updatedAt ? ' ✏️' : ''}
+                        </span>
+                        <button type="button" class="underline font-bold hover:opacity-100 ml-2 shrink-0 open-detail-trigger">Abrir / Editar</button>
+                    </div>
+
+                    <!-- Folded Bottom-Right Corner -->
+                    <div class="postit-fold"></div>
+
+                    <!-- Resize Handle (Bottom-Left) -->
+                    <div class="resize-handle absolute left-1.5 bottom-1.5 w-4 h-4 cursor-nwse-resize flex items-center justify-center opacity-45 hover:opacity-100" title="Arraste para redimensionar tamanho">
+                        <i data-lucide="scaling" class="w-3 h-3"></i>
+                    </div>
+                `;
+
+                // Attach Drag & Resize Interactions
+                attachPostitManipulation(card, idea);
+                canvas.appendChild(card);
+            });
+
+            canvas.style.minHeight = `${maxBottom}px`;
+            lucide.createIcons();
+        }
+
+        // Enable Dragging, Resizing, and Click-to-Open on each Post-it
+        function attachPostitManipulation(cardEl, idea) {
+            const resizeHandle = cardEl.querySelector('.resize-handle');
+            const openTrigger = cardEl.querySelector('.open-detail-trigger');
+
+            openTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openDetailModal(idea.id);
+            });
+
+            // Resize interaction
+            resizeHandle.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const startW = cardEl.offsetWidth;
+                const startH = cardEl.offsetHeight;
+
+                function onResizeMove(ev) {
+                    const newW = Math.max(210, Math.min(540, startW + (ev.clientX - startX)));
+                    const newH = Math.max(200, Math.min(540, startH + (ev.clientY - startY)));
+                    cardEl.style.width = `${newW}px`;
+                    cardEl.style.height = `${newH}px`;
+                }
+
+                async function onResizeEnd() {
+                    window.removeEventListener('mousemove', onResizeMove);
+                    window.removeEventListener('mouseup', onResizeEnd);
+                    idea.width = cardEl.offsetWidth;
+                    idea.height = cardEl.offsetHeight;
+                    await saveIdeaToCloud(idea);
+                }
+
+                window.addEventListener('mousemove', onResizeMove);
+                window.addEventListener('mouseup', onResizeEnd);
+            });
+
+            // Drag interaction
+            cardEl.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.resize-handle') || e.target.closest('.open-detail-trigger')) return;
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const origLeft = cardEl.offsetLeft;
+                const origTop = cardEl.offsetTop;
+                let hasMoved = false;
+
+                cardEl.style.zIndex = '45';
+
+                function onDragMove(ev) {
+                    const dx = ev.clientX - startX;
+                    const dy = ev.clientY - startY;
+                    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+                    if (!hasMoved) return;
+
+                    const nextLeft = Math.max(0, origLeft + dx);
+                    const nextTop = Math.max(0, origTop + dy);
+                    cardEl.style.left = `${nextLeft}px`;
+                    cardEl.style.top = `${nextTop}px`;
+                }
+
+                async function onDragEnd() {
+                    window.removeEventListener('mousemove', onDragMove);
+                    window.removeEventListener('mouseup', onDragEnd);
+                    cardEl.style.zIndex = '';
+
+                    if (!hasMoved) {
+                        openDetailModal(idea.id);
+                        return;
+                    }
+
+                    idea.posX = cardEl.offsetLeft;
+                    idea.posY = cardEl.offsetTop;
+                    await saveIdeaToCloud(idea);
+                }
+
+                window.addEventListener('mousemove', onDragMove);
+                window.addEventListener('mouseup', onDragEnd);
+            });
+        }
+
+        // Reset Post-it coordinates to neatly align in a grid
+        window.organizePostitsGrid = async function() {
+            const filtered = getFilteredIdeas();
+            filtered.forEach(idea => {
+                delete idea.posX;
+                delete idea.posY;
+                delete idea.width;
+                delete idea.height;
+            });
+            renderPostits();
+            await Promise.all(filtered.map(idea => saveIdeaToCloud(idea)));
+            showToast('Post-its organizados em grade!');
+        };
+
+        // Render Grid View
+        function renderGrid() {
+            const grid = document.getElementById('references-grid');
+            const filtered = getFilteredIdeas();
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-paper-800/60 font-serif">Nenhuma ideia encontrada com este filtro.</div>`;
+                return;
+            }
+
+            filtered.forEach(idea => {
+                const folder = state.folders.find(f => f.id === idea.folderId) || { name: 'Geral', emoji: '📁', color: '#FEF08A' };
+                const bgHex = resolveFolderHex(folder.color);
+                const priorityLabel = { alta: '🔥 Alta', media: '⭐ Média', livre: '🌱 Normal' }[idea.priority || 'livre'];
+
+                const card = document.createElement('div');
+                card.className = 'paper-card rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-all cursor-pointer group';
+                card.onclick = () => openDetailModal(idea.id);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-paper-200 text-paper-900 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background-color: ${bgHex};"></span>
+                                ${folder.emoji || '📁'} ${folder.name}${idea.subfolder ? ` › ${idea.subfolder}` : ''}
+                            </span>
+                            <span class="text-[11px] font-semibold text-paper-800">${priorityLabel}</span>
+                        </div>
+                        ${renderAttachmentSnippet(idea, true)}
+                        <h4 class="font-serif font-bold text-lg text-paper-900 mb-2 group-hover:text-sage-700">${idea.title}</h4>
+                        <p class="text-xs text-paper-800/80 mb-3 line-clamp-2">${idea.summary}</p>
+                    </div>
+                    <div class="pt-3 border-t border-paper-200 flex items-center justify-between text-[11px] text-paper-800/60">
+                        <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${idea.createdAt}</span>
+                        <span class="text-sage-700 font-semibold">Detalhes &rarr;</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Toggle Expand All in Graph View
+        window.toggleGraphExpandAll = function() {
+            state.graphExpandedAll = !state.graphExpandedAll;
+            const label = document.getElementById('expand-graph-label');
+            const btn = document.getElementById('btn-expand-graph');
+            if (state.graphExpandedAll) {
+                label.innerText = 'Recolher Grafo';
+                btn.classList.replace('bg-sage-600', 'bg-terracotta-500');
+                btn.classList.replace('hover:bg-sage-700', 'hover:bg-terracotta-600');
+                state.graphTransform.scale = 0.78;
+            } else {
+                label.innerText = 'Expandir Tudo';
+                btn.classList.replace('bg-terracotta-500', 'bg-sage-600');
+                btn.classList.replace('hover:bg-terracotta-600', 'hover:bg-sage-700');
+                state.graphTransform.scale = 1;
+            }
+            const stage = document.getElementById('graph-stage');
+            const { x, y, scale } = state.graphTransform;
+            stage.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+            document.getElementById('graph-zoom-label').innerText = `${Math.round(scale * 100)}%`;
+            renderGraphView();
+        };
+
+        // Hover Tooltip Helpers for Graph View
+        function showGraphTooltip(event, idea, folder) {
+            const tooltip = document.getElementById('graph-hover-tooltip');
+            document.getElementById('tooltip-folder').innerText = `${folder.emoji || '📁'} ${folder.name}${idea.subfolder ? ` / ${idea.subfolder}` : ''}`;
+            document.getElementById('tooltip-date').innerText = idea.createdAt || '';
+            document.getElementById('tooltip-title').innerText = idea.title;
+            document.getElementById('tooltip-summary').innerText = idea.summary || 'Sem resumo adicional.';
+
+            const tagsEl = document.getElementById('tooltip-tags');
+            tagsEl.innerHTML = '';
+            if (Array.isArray(idea.keywords) && idea.keywords.length > 0) {
+                idea.keywords.forEach(kw => {
+                    const span = document.createElement('span');
+                    span.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sage-500/15 text-sage-800 font-semibold';
+                    span.innerText = `#${kw}`;
+                    tagsEl.appendChild(span);
+                });
+            }
+
+            tooltip.classList.remove('hidden');
+            moveGraphTooltip(event);
+        }
+
+        function moveGraphTooltip(event) {
+            const tooltip = document.getElementById('graph-hover-tooltip');
+            const pad = 16;
+            let left = event.clientX + pad;
+            let top = event.clientY + pad;
+            if (left + 320 > window.innerWidth) left = event.clientX - 330;
+            if (top + 180 > window.innerHeight) top = event.clientY - 180;
+            tooltip.style.left = `${Math.max(10, left)}px`;
+            tooltip.style.top = `${Math.max(10, top)}px`;
+        }
+
+        function hideGraphTooltip() {
+            document.getElementById('graph-hover-tooltip').classList.add('hidden');
+        }
+
+        // Render Giant Interactive Graph View ("VISÃO GERAL") with Folder/Idea Titles, Hover Summaries & Expand All
+        function renderGraphView() {
+            const nodesContainer = document.getElementById('graph-nodes');
+            const svg = document.getElementById('graph-svg');
+            nodesContainer.innerHTML = '';
+            svg.innerHTML = '';
+
+            const expanded = state.graphExpandedAll;
+            const nodePositions = {};
+
+            // Center Hub Node
+            const centerHub = document.createElement('div');
+            centerHub.className = 'absolute transform -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer group';
+            centerHub.style.left = '0px';
+            centerHub.style.top = '0px';
+            centerHub.onclick = () => resetGraphTransform();
+            centerHub.innerHTML = `
+                <div class="w-32 h-32 rounded-full bg-sage-700 text-white flex flex-col items-center justify-center shadow-2xl border-4 border-paper-50 transition-transform group-hover:scale-105">
+                    <i data-lucide="flower-2" class="w-7 h-7 mb-1 text-sage-200"></i>
+                    <span class="font-serif font-bold text-sm tracking-wide text-center leading-tight">Jardim<br>Digital</span>
+                    <span class="text-[10px] text-sage-200 mt-0.5">${state.ideas.length} ideias</span>
+                </div>
+            `;
+            nodesContainer.appendChild(centerHub);
+
+            const totalFolders = state.folders.length || 1;
+            const folderOrbitRadius = expanded
+                ? Math.max(380, totalFolders * 78)
+                : Math.max(280, totalFolders * 58);
+
+            state.folders.forEach((folder, fIdx) => {
+                const angle = (fIdx / totalFolders) * 2 * Math.PI - Math.PI / 2;
+                const fx = Math.round(folderOrbitRadius * Math.cos(angle));
+                const fy = Math.round(folderOrbitRadius * Math.sin(angle));
+                const bgHex = resolveFolderHex(folder.color);
+                const theme = getContrastTheme(bgHex);
+                const folderEmoji = folder.emoji || '📁';
+
+                // Line: Center -> Folder
+                const mainLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                mainLine.setAttribute('x1', 0);
+                mainLine.setAttribute('y1', 0);
+                mainLine.setAttribute('x2', fx);
+                mainLine.setAttribute('y2', fy);
+                mainLine.setAttribute('stroke', '#B8AE96');
+                mainLine.setAttribute('stroke-width', '2.5');
+                svg.appendChild(mainLine);
+
+                const folderIdeas = state.ideas.filter(i => i.folderId === folder.id);
+
+                // Folder Node with Clear Title
+                const fNode = document.createElement('div');
+                fNode.className = 'absolute transform -translate-x-1/2 -translate-y-1/2 z-15 cursor-pointer group';
+                fNode.style.left = `${fx}px`;
+                fNode.style.top = `${fy}px`;
+                fNode.onclick = (e) => {
+                    e.stopPropagation();
+                    selectFolder(folder.id, null);
+                    switchTab('postits');
+                };
+                fNode.innerHTML = `
+                    <div class="px-4 py-3 rounded-2xl shadow-lg border-2 transition-transform group-hover:scale-105 text-center min-w-[155px]"
+                         style="background-color: ${bgHex}; color: ${theme.textMain}; border-color: ${theme.borderSubtle};">
+                        <span class="text-xl block mb-0.5">${folderEmoji}</span>
+                        <span class="font-serif font-bold text-sm block leading-tight">${folder.name}</span>
+                        <span class="text-[10px] opacity-80 block mt-0.5">${folderIdeas.length} ${folderIdeas.length === 1 ? 'ideia' : 'ideias'}</span>
+                    </div>
+                `;
+                nodesContainer.appendChild(fNode);
+
+                // Branch all ideas belonging to this folder radially outward
+                const spreadAngle = expanded
+                    ? Math.min(Math.PI * 1.15, Math.max(0.75, folderIdeas.length * 0.42))
+                    : Math.min(Math.PI * 0.88, Math.max(0.55, folderIdeas.length * 0.34));
+
+                folderIdeas.forEach((idea, iIdx) => {
+                    const offset = folderIdeas.length === 1 
+                        ? 0 
+                        : -spreadAngle / 2 + (iIdx / (folderIdeas.length - 1)) * spreadAngle;
+                    const ideaAngle = angle + offset;
+                    const baseDist = expanded ? 250 : 185;
+                    const dist = baseDist + (iIdx % 2) * (expanded ? 95 : 60);
+                    const ix = Math.round(fx + dist * Math.cos(ideaAngle));
+                    const iy = Math.round(fy + dist * Math.sin(ideaAngle));
+                    nodePositions[idea.id] = { x: ix, y: iy };
+
+                    // Line: Folder -> Idea
+                    const leafLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    leafLine.setAttribute('x1', fx);
+                    leafLine.setAttribute('y1', fy);
+                    leafLine.setAttribute('x2', ix);
+                    leafLine.setAttribute('y2', iy);
+                    leafLine.setAttribute('stroke', '#D5CCB6');
+                    leafLine.setAttribute('stroke-width', '1.5');
+                    leafLine.setAttribute('stroke-dasharray', '4 3');
+                    svg.appendChild(leafLine);
+
+                    // Idea Leaf Node with Title + Hover Summary Tooltip + Expanded Summary View
+                    const leafNode = document.createElement('div');
+                    leafNode.className = 'absolute transform -translate-x-1/2 -translate-y-1/2 z-10 cursor-pointer';
+                    leafNode.style.left = `${ix}px`;
+                    leafNode.style.top = `${iy}px`;
+                    leafNode.onclick = (e) => {
+                        e.stopPropagation();
+                        hideGraphTooltip();
+                        openDetailModal(idea.id);
+                    };
+                    leafNode.addEventListener('mouseenter', (e) => showGraphTooltip(e, idea, folder));
+                    leafNode.addEventListener('mousemove', (e) => moveGraphTooltip(e));
+                    leafNode.addEventListener('mouseleave', () => hideGraphTooltip());
+
+                    const prioIcon = idea.priority === 'alta' ? '🔥 ' : (idea.priority === 'media' ? '⭐ ' : '');
+                    leafNode.innerHTML = `
+                        <div class="px-3.5 py-2.5 rounded-xl bg-paper-50 border border-paper-300 shadow-sm hover:shadow-lg hover:border-sage-600 transition-all ${expanded ? 'w-[225px]' : 'max-w-[180px]'}">
+                            <p class="text-xs font-bold text-paper-900 ${expanded ? '' : 'line-clamp-2'} leading-snug">${prioIcon}${idea.title}</p>
+                            ${expanded ? `<p class="text-[11px] text-paper-800/80 mt-1.5 leading-relaxed border-t border-paper-200 pt-1.5">${idea.summary}</p>` : ''}
+                            <span class="block text-[9px] text-paper-800/60 mt-1">${idea.subfolder ? `📂 ${idea.subfolder} • ` : ''}${idea.createdAt.split(' ')[0]}</span>
+                        </div>
+                    `;
+                    nodesContainer.appendChild(leafNode);
+                });
+            });
+
+            // Draw dashed cross-connections between linked ideas
+            state.ideas.forEach(idea => {
+                if (idea.connectedIdeaId && nodePositions[idea.id] && nodePositions[idea.connectedIdeaId]) {
+                    const p1 = nodePositions[idea.id];
+                    const p2 = nodePositions[idea.connectedIdeaId];
+                    const linkLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    linkLine.setAttribute('x1', p1.x);
+                    linkLine.setAttribute('y1', p1.y);
+                    linkLine.setAttribute('x2', p2.x);
+                    linkLine.setAttribute('y2', p2.y);
+                    linkLine.setAttribute('stroke', '#6B8E7B');
+                    linkLine.setAttribute('stroke-width', '2');
+                    linkLine.setAttribute('stroke-dasharray', '6 4');
+                    svg.appendChild(linkLine);
+                }
+            });
+
+            lucide.createIcons();
+        }
+
+        // Graph Pan & Zoom Controls
+        function initGraphInteractions() {
+            const viewport = document.getElementById('graph-viewport');
+            const stage = document.getElementById('graph-stage');
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+
+            function updateTransform() {
+                const { x, y, scale } = state.graphTransform;
+                stage.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+                document.getElementById('graph-zoom-label').innerText = `${Math.round(scale * 100)}%`;
+            }
+
+            viewport.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startX = e.clientX - state.graphTransform.x;
+                startY = e.clientY - state.graphTransform.y;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                state.graphTransform.x = e.clientX - startX;
+                state.graphTransform.y = e.clientY - startY;
+                updateTransform();
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            // Touch support for panning
+            viewport.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    startX = e.touches[0].clientX - state.graphTransform.x;
+                    startY = e.touches[0].clientY - state.graphTransform.y;
+                }
+            }, { passive: true });
+
+            viewport.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                state.graphTransform.x = e.touches[0].clientX - startX;
+                state.graphTransform.y = e.touches[0].clientY - startY;
+                updateTransform();
+            }, { passive: true });
+
+            viewport.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            // Wheel Zoom
+            viewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.1 : -0.1;
+                zoomGraph(delta);
+            }, { passive: false });
+        }
+
+        window.zoomGraph = function(delta) {
+            const nextScale = Math.min(2.4, Math.max(0.35, state.graphTransform.scale + delta));
+            state.graphTransform.scale = nextScale;
+            const stage = document.getElementById('graph-stage');
+            const { x, y, scale } = state.graphTransform;
+            stage.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+            document.getElementById('graph-zoom-label').innerText = `${Math.round(scale * 100)}%`;
+        };
+
+        window.resetGraphTransform = function() {
+            state.graphTransform = { x: 0, y: 0, scale: 1 };
+            const stage = document.getElementById('graph-stage');
+            stage.style.transform = `translate(-50%, -50%) scale(1)`;
+            document.getElementById('graph-zoom-label').innerText = '100%';
+        };
+
+        // Open & Close "Cultivar uma ideia" Modal
+        window.openCultivateModal = function() {
+            const folderSelect = document.getElementById('cult-folder');
+            folderSelect.innerHTML = '';
+            state.folders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = `${f.emoji || '📁'} ${f.name}`;
+                folderSelect.appendChild(opt);
+            });
+
+            if (state.selectedFolder !== 'all') {
+                folderSelect.value = state.selectedFolder;
+            }
+            updateCultivateSubfolderSuggestions();
+            if (state.selectedSubfolder) {
+                document.getElementById('cult-subfolder').value = state.selectedSubfolder;
+            }
+
+            const connSelect = document.getElementById('cult-connection');
+            connSelect.innerHTML = '<option value="">Nenhuma conexão direta selecionada</option>';
+            state.ideas.forEach(idea => {
+                const opt = document.createElement('option');
+                opt.value = idea.id;
+                opt.textContent = `💡 ${idea.title}`;
+                connSelect.appendChild(opt);
+            });
+
+            document.getElementById('cultivate-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeCultivateModal = function() {
+            document.getElementById('cultivate-modal').classList.add('hidden');
+            document.getElementById('cultivate-form').reset();
+            clearCultivateAttachment();
+        };
+
+        window.updateCultivateSubfolderSuggestions = function() {
+            const folderId = document.getElementById('cult-folder').value;
+            const folder = state.folders.find(f => f.id === folderId);
+            const datalist = document.getElementById('cult-subfolder-list');
+            datalist.innerHTML = '';
+            if (folder && Array.isArray(folder.subfolders)) {
+                folder.subfolders.forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = sub;
+                    datalist.appendChild(opt);
+                });
+            }
+        };
+
+        // Handle Multi-format File Upload (.html, .doc, .docx, .txt, .pdf, .jpg, .jpeg, .png, .gif, .mp4, .mp3)
+        function processFileToAttachment(file, callback) {
+            if (!file) return;
+            if (file.size > 900 * 1024) {
+                showToast('Aviso: Arquivos maiores que 900KB podem não sincronizar na nuvem.');
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const isHtml = file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm');
+                callback({
+                    name: file.name,
+                    mime: isHtml ? 'text/html' : (file.type || 'application/octet-stream'),
+                    dataUrl: e.target.result
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.handleCultivateFileUpload = function(event) {
+            const file = event.target.files[0];
+            processFileToAttachment(file, (att) => {
+                state.currentAttachment = att;
+                document.getElementById('cult-attachment-name').innerText = `${att.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById('cult-attachment-preview').classList.remove('hidden');
+                lucide.createIcons();
+            });
+        };
+
+        window.clearCultivateAttachment = function() {
+            state.currentAttachment = null;
+            const input = document.getElementById('cult-file-input');
+            if (input) input.value = '';
+            const prev = document.getElementById('cult-attachment-preview');
+            if (prev) prev.classList.add('hidden');
+        };
+
+        // Submit "Cultivar uma ideia" Form
+        window.handleCultivateSubmit = async function(event) {
+            event.preventDefault();
+            const title = document.getElementById('cult-title').value.trim();
+            if (!title) return;
+
+            const rawSummary = document.getElementById('cult-summary').value.trim();
+            const rawContent = document.getElementById('cult-content').value.trim();
+            const ideaType = document.getElementById('cult-type').value;
+            const priority = document.getElementById('cult-priority').value || 'livre';
+            const url = document.getElementById('cult-link').value.trim();
+            const folderId = document.getElementById('cult-folder').value || (state.folders[0] && state.folders[0].id) || 'criativo';
+            const subfolder = document.getElementById('cult-subfolder').value.trim();
+            const keywordsRaw = document.getElementById('cult-keywords').value.trim();
+            const connectedIdeaId = document.getElementById('cult-connection').value || '';
+
+            const keywords = keywordsRaw
+                ? keywordsRaw.split(',').map(k => k.trim()).filter(Boolean)
+                : [];
+
+            // Automatically create subfolder inside parent folder if user typed a new one
+            if (subfolder) {
+                const parentFolder = state.folders.find(f => f.id === folderId);
+                if (parentFolder) {
+                    if (!parentFolder.subfolders) parentFolder.subfolders = [];
+                    if (!parentFolder.subfolders.includes(subfolder)) {
+                        parentFolder.subfolders.push(subfolder);
+                        await saveFolderToCloud(parentFolder);
+                    }
+                }
+            }
+
+            const newIdea = {
+                id: 'idea-' + Date.now(),
+                title,
+                ideaType,
+                url,
+                folderId,
+                subfolder,
+                priority,
+                keywords,
+                connectedIdeaId,
+                summary: rawSummary || (rawContent ? rawContent.slice(0, 140) : (url ? `Referência salva: ${url}` : 'Pensamento cultivado no Jardim Digital.')),
+                content: rawContent || rawSummary || '',
+                whyKeep: rawSummary || 'Semente registrada para conectar e expandir ideias.',
+                createdAt: getFormattedNow(),
+                updatedAt: null,
+                editHistory: [],
+                timestamp: Date.now(),
+                attachment: state.currentAttachment || null,
+                image: (state.currentAttachment && state.currentAttachment.mime.startsWith('image/')) ? state.currentAttachment.dataUrl : null
+            };
+
+            state.ideas.unshift(newIdea);
+            closeCultivateModal();
+            renderAll();
+            await saveIdeaToCloud(newIdea);
+            showToast('Ideia cultivada e salva no quadro!');
+        };
+
+        // Global Search & Quick Filters Handlers
+        window.handleGlobalSearch = function(val) {
+            state.searchQuery = (val || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery);
+            applyCurrentView();
+        };
+
+        window.clearGlobalSearch = function() {
+            state.searchQuery = '';
+            const input = document.getElementById('global-search-input');
+            if (input) input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            applyCurrentView();
+        };
+
+        window.setQuickFilter = function(filterKey) {
+            state.quickFilter = filterKey;
+            document.querySelectorAll('.qf-btn').forEach(btn => {
+                btn.classList.remove('bg-sage-600', 'text-white');
+                btn.classList.add('bg-paper-200/80', 'text-paper-800');
+            });
+            const active = document.getElementById(`qf-${filterKey}`);
+            if (active) {
+                active.classList.remove('bg-paper-200/80', 'text-paper-800');
+                active.classList.add('bg-sage-600', 'text-white');
+            }
+            applyCurrentView();
+        };
+
+        // Filter Ideas across Title, Content, Summary, Keywords, File Names, Folders, Links & Quick Filters
+        function getFilteredIdeas() {
+            const priorityVal = document.getElementById('priority-filter').value;
+            const q = state.searchQuery;
+
+            return state.ideas.filter(idea => {
+                if (state.selectedFolder !== 'all' && idea.folderId !== state.selectedFolder) return false;
+                if (state.selectedSubfolder && idea.subfolder !== state.selectedSubfolder) return false;
+                if (priorityVal !== 'all' && idea.priority !== priorityVal) return false;
+
+                // Quick filters
+                const att = idea.attachment || (idea.image ? { name: 'imagem.png', mime: 'image/png' } : null);
+                if (state.quickFilter === 'attachments' && !att) return false;
+                if (state.quickFilter === 'html' && (!att || !(att.mime.includes('html') || (att.name || '').toLowerCase().endsWith('.html')))) return false;
+                if (state.quickFilter === 'links' && !idea.url) return false;
+                if (state.quickFilter === 'alta' && idea.priority !== 'alta') return false;
+                if (state.quickFilter === 'edited' && !idea.updatedAt) return false;
+
+                // Global deep search across all requested fields
+                if (q) {
+                    const folderObj = state.folders.find(f => f.id === idea.folderId);
+                    const folderName = folderObj ? folderObj.name : '';
+                    const keywordsStr = Array.isArray(idea.keywords) ? idea.keywords.join(' ') : '';
+                    const fileName = att ? att.name : '';
+
+                    const searchableBlob = [
+                        idea.title,
+                        idea.content,
+                        idea.summary,
+                        idea.whyKeep,
+                        keywordsStr,
+                        fileName,
+                        folderName,
+                        idea.subfolder,
+                        idea.url
+                    ].filter(Boolean).join(' ').toLowerCase();
+
+                    if (!searchableBlob.includes(q)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        // Populate Color Swatches and Emoji Menu inside Folder Modal
+        function setupFolderModalPickers() {
+            const swatchGrid = document.getElementById('color-swatches-grid');
+            swatchGrid.innerHTML = '';
+
+            COLOR_PRESETS.forEach(preset => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectPresetColor(preset.hex, preset.name);
+                btn.className = 'flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-paper-300 bg-paper-50 hover:bg-paper-200/70 transition-all text-left';
+                btn.innerHTML = `
+                    <span class="w-4 h-4 rounded-full shrink-0 border border-black/25 shadow-xs" style="background-color: ${preset.hex};"></span>
+                    <span class="text-[11px] font-medium text-paper-900 truncate">${preset.name}</span>
+                `;
+                swatchGrid.appendChild(btn);
+            });
+
+            const emojiGrid = document.getElementById('emoji-preset-grid');
+            emojiGrid.innerHTML = '';
+            PROJECT_EMOJIS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    document.getElementById('folder-emoji-input').value = emoji;
+                    syncEmojiPreview(emoji);
+                };
+                btn.className = 'w-8 h-8 rounded-lg hover:bg-paper-200 flex items-center justify-center text-lg transition-transform hover:scale-110';
+                btn.textContent = emoji;
+                emojiGrid.appendChild(btn);
+            });
+        }
+
+        window.syncEmojiPreview = function(val) {
+            document.getElementById('selected-emoji-preview').textContent = val || '📁';
+        };
+
+        window.selectPresetColor = function(hex, labelName) {
+            state.selectedModalColor = hex;
+            document.getElementById('folder-color-wheel').value = hex;
+            updateColorSampleUI(hex, labelName);
+        };
+
+        window.selectCustomHexColor = function(hex) {
+            state.selectedModalColor = hex;
+            updateColorSampleUI(hex, 'Cor Personalizada');
+        };
+
+        function updateColorSampleUI(hex, labelName) {
+            const theme = getContrastTheme(hex);
+            document.getElementById('selected-color-name').innerText = `${labelName} (${hex.toUpperCase()})`;
+            const sample = document.getElementById('postit-color-sample');
+            sample.style.backgroundColor = hex;
+            sample.style.color = theme.textMain;
+        }
+
+        // Open Modal to Create New Folder / Subfolder
+        window.openFolderModal = function() {
+            document.getElementById('editing-folder-id').value = '';
+            document.getElementById('folder-modal-title').innerText = 'Criar Campo ou Subpasta';
+            document.getElementById('folder-modal-submit-btn').innerText = 'Criar';
+            document.getElementById('create-type-wrapper').classList.remove('hidden');
+            document.getElementById('folder-create-type').value = 'folder';
+            document.getElementById('new-folder-name').value = '';
+            document.getElementById('folder-emoji-input').value = '💡';
+            syncEmojiPreview('💡');
+            selectPresetColor('#FEF08A', 'Amarelo');
+            toggleParentFolderField();
+
+            const parentSelect = document.getElementById('parent-folder-select');
+            parentSelect.innerHTML = '';
+            state.folders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = `${f.emoji || '📁'} ${f.name}`;
+                parentSelect.appendChild(opt);
+            });
+            document.getElementById('folder-modal').classList.remove('hidden');
+        };
+
+        // Open Modal to Edit Existing Folder Color & Emoji
+        window.openEditFolderModal = function(folderId) {
+            const folder = state.folders.find(f => f.id === folderId);
+            if (!folder) return;
+
+            document.getElementById('editing-folder-id').value = folder.id;
+            document.getElementById('folder-modal-title').innerText = `Personalizar "${folder.name}"`;
+            document.getElementById('folder-modal-submit-btn').innerText = 'Salvar Alterações';
+            document.getElementById('create-type-wrapper').classList.add('hidden');
+            document.getElementById('parent-folder-wrapper').classList.add('hidden');
+            document.getElementById('folder-emoji-wrapper').classList.remove('hidden');
+            document.getElementById('folder-color-wrapper').classList.remove('hidden');
+
+            document.getElementById('new-folder-name').value = folder.name;
+            const currentEmoji = folder.emoji || '📁';
+            document.getElementById('folder-emoji-input').value = currentEmoji;
+            syncEmojiPreview(currentEmoji);
+
+            const currentHex = resolveFolderHex(folder.color);
+            const matchedPreset = COLOR_PRESETS.find(p => p.hex.toLowerCase() === currentHex.toLowerCase());
+            selectPresetColor(currentHex, matchedPreset ? matchedPreset.name : 'Cor Personalizada');
+
+            document.getElementById('folder-modal').classList.remove('hidden');
+        };
+
+        window.closeFolderModal = function() {
+            document.getElementById('folder-modal').classList.add('hidden');
+            document.getElementById('new-folder-name').value = '';
+            document.getElementById('editing-folder-id').value = '';
+        };
+
+        window.toggleParentFolderField = function() {
+            const type = document.getElementById('folder-create-type').value;
+            document.getElementById('parent-folder-wrapper').classList.toggle('hidden', type === 'folder');
+            document.getElementById('folder-color-wrapper').classList.toggle('hidden', type === 'subfolder');
+            document.getElementById('folder-emoji-wrapper').classList.toggle('hidden', type === 'subfolder');
+        };
+
+        window.handleSaveFolderForm = async function(event) {
+            event.preventDefault();
+            const editingId = document.getElementById('editing-folder-id').value;
+            const name = document.getElementById('new-folder-name').value.trim();
+            if (!name) return;
+
+            const chosenEmoji = document.getElementById('folder-emoji-input').value.trim() || '📁';
+            const chosenColor = state.selectedModalColor || '#FEF08A';
+
+            if (editingId) {
+                const folder = state.folders.find(f => f.id === editingId);
+                if (folder) {
+                    folder.name = name;
+                    folder.emoji = chosenEmoji;
+                    folder.color = chosenColor;
+                    await saveFolderToCloud(folder);
+                    showToast(`Projeto "${name}" atualizado!`);
+                }
+            } else {
+                const type = document.getElementById('folder-create-type').value;
+                if (type === 'folder') {
+                    const newFolder = {
+                        id: 'fld-' + Date.now(),
+                        name: name,
+                        emoji: chosenEmoji,
+                        color: chosenColor,
+                        order: state.folders.length,
+                        subfolders: []
+                    };
+                    state.folders.push(newFolder);
+                    await saveFolderToCloud(newFolder);
+                    showToast(`Campo "${chosenEmoji} ${name}" criado com sucesso!`);
+                } else {
+                    const parentId = document.getElementById('parent-folder-select').value;
+                    const parent = state.folders.find(f => f.id === parentId);
+                    if (parent) {
+                        if (!parent.subfolders) parent.subfolders = [];
+                        if (!parent.subfolders.includes(name)) {
+                            parent.subfolders.push(name);
+                            await saveFolderToCloud(parent);
+                            showToast(`Subpasta "${name}" criada em ${parent.name}!`);
+                        }
+                    }
+                }
+            }
+
+            closeFolderModal();
+            renderAll();
+        };
+
+        // Select Folder / Subfolder filter
+        window.selectFolder = function(folderId, subfolder) {
+            state.selectedFolder = folderId;
+            state.selectedSubfolder = subfolder;
+
+            const badge = document.getElementById('active-filter-badge');
+            const allBtn = document.getElementById('folder-all-btn');
+
+            if (folderId === 'all') {
+                badge.classList.add('hidden');
+                allBtn.classList.add('bg-paper-200/80', 'font-semibold');
+            } else {
+                const folder = state.folders.find(f => f.id === folderId);
+                badge.innerText = `${folder ? (folder.emoji || '📁') + ' ' + folder.name : ''}${subfolder ? ` / ${subfolder}` : ''}`;
+                badge.classList.remove('hidden');
+                allBtn.classList.remove('bg-paper-200/80', 'font-semibold');
+            }
+
+            renderAll();
+        };
+
+        // Open Idea Detail Modal (View Mode with Full Metadata & Edit Button)
+        window.openDetailModal = function(ideaId) {
+            const idea = state.ideas.find(i => i.id === ideaId);
+            if (!idea) return;
+
+            state.editingIdeaId = idea.id;
+            state.editAttachment = idea.attachment || (idea.image ? { name: 'Imagem anexada', mime: 'image/png', dataUrl: idea.image } : null);
+
+            const folder = state.folders.find(f => f.id === idea.folderId) || { name: 'Geral' };
+            const modalContent = document.getElementById('modal-content');
+            const keywords = Array.isArray(idea.keywords) ? idea.keywords : [];
+
+            modalContent.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-3 pr-8">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sage-500/15 text-sage-800">
+                        ${folder.emoji || '📁'} ${folder.name}${idea.subfolder ? ` › ${idea.subfolder}` : ''}
+                    </span>
+                    ${idea.ideaType ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-paper-200 text-paper-900">${idea.ideaType}</span>` : ''}
+                </div>
+
+                <!-- Registration & Edit Dates Banner -->
+                <div class="flex flex-wrap items-center gap-2 mb-3 text-[11px] text-paper-800/80">
+                    <span class="flex items-center gap-1 bg-paper-100 px-2.5 py-1 rounded-lg border border-paper-200">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-sage-600"></i> <strong>Registrada em:</strong> ${idea.createdAt}
+                    </span>
+                    ${idea.updatedAt ? `
+                        <span class="flex items-center gap-1 bg-amber-500/10 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-500/25">
+                            <i data-lucide="history" class="w-3.5 h-3.5 text-amber-700"></i> <strong>Última edição:</strong> ${idea.updatedAt}
+                        </span>
+                    ` : ''}
+                </div>
+
+                <h3 class="font-serif text-2xl font-bold text-paper-900 mb-3 leading-snug">${idea.title}</h3>
+                
+                ${renderAttachmentSnippet(idea, false)}
+
+                <div class="space-y-3 text-sm mb-5">
+                    <div class="bg-paper-100 p-3.5 rounded-xl border border-paper-200">
+                        <h4 class="font-bold text-[11px] text-paper-800/60 uppercase tracking-wider mb-1">Resumo</h4>
+                        <p class="text-paper-900 leading-relaxed">${idea.summary}</p>
+                    </div>
+
+                    ${idea.content && idea.content !== idea.summary ? `
+                        <div class="bg-white p-3.5 rounded-xl border border-paper-200">
+                            <h4 class="font-bold text-[11px] text-paper-800/60 uppercase tracking-wider mb-1">Conteúdo Completo</h4>
+                            <p class="text-paper-900 leading-relaxed whitespace-pre-line">${idea.content}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Tags / Palavras-chave -->
+                    <div>
+                        <h4 class="font-bold text-[11px] text-paper-800/60 uppercase tracking-wider mb-1.5">Tags / Palavras-chave</h4>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${keywords.length > 0
+                                ? keywords.map(k => `<span class="text-xs px-2.5 py-1 rounded-full bg-sage-500/15 text-sage-800 font-semibold">#${k}</span>`).join('')
+                                : '<span class="text-xs text-paper-800/50 italic">Nenhuma tag adicionada</span>'}
+                        </div>
+                    </div>
+
+                    <!-- Quick Priority Switcher -->
+                    <div class="pt-1">
+                        <label class="block text-[11px] font-bold text-paper-800/60 uppercase tracking-wider mb-1.5">Prioridade desta Ideia</label>
+                        <div class="flex gap-2">
+                            <button onclick="changeIdeaPriority('${idea.id}', 'alta')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold border transition-all ${idea.priority === 'alta' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-paper-50 text-paper-800 border-paper-200 hover:bg-rose-50'}">
+                                🔥 Alta
+                            </button>
+                            <button onclick="changeIdeaPriority('${idea.id}', 'media')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold border transition-all ${idea.priority === 'media' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-paper-50 text-paper-800 border-paper-200 hover:bg-amber-50'}">
+                                ⭐ Média
+                            </button>
+                            <button onclick="changeIdeaPriority('${idea.id}', 'livre')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold border transition-all ${idea.priority === 'livre' ? 'bg-sage-600 text-white border-sage-600 shadow-sm' : 'bg-paper-50 text-paper-800 border-paper-200 hover:bg-sage-50'}">
+                                🌱 Normal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-paper-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        ${idea.url ? `<a href="${idea.url}" target="_blank" class="text-xs text-sage-700 font-bold hover:underline flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Link</a>` : ''}
+                        <button onclick="removeIdea('${idea.id}')" class="text-xs text-rose-600 hover:underline font-medium flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Arquivar
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openEditIdeaForm('${idea.id}')" class="px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar Tudo
+                        </button>
+                        <button onclick="closeDetailModal()" class="px-4 py-2 bg-paper-200 hover:bg-paper-300 text-paper-900 text-xs font-semibold rounded-xl">
+                            Fechar
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        // Full Editor Mode for Every Field of an Idea (Title, Content, Summary, Folder/Subfolder, Tags, Attachments)
+        window.openEditIdeaForm = function(ideaId) {
+            const idea = state.ideas.find(i => i.id === ideaId);
+            if (!idea) return;
+
+            state.editingIdeaId = idea.id;
+            state.editTagsList = Array.isArray(idea.keywords) ? [...idea.keywords] : [];
+            state.editAttachment = idea.attachment || (idea.image ? { name: 'Imagem anexada', mime: 'image/png', dataUrl: idea.image } : null);
+
+            const modalContent = document.getElementById('modal-content');
+            const folderOptions = state.folders.map(f =>
+                `<option value="${f.id}" ${f.id === idea.folderId ? 'selected' : ''}>${f.emoji || '📁'} ${f.name}</option>`
+            ).join('');
+
+            modalContent.innerHTML = `
+                <div class="mb-4 pr-8">
+                    <h3 class="font-serif text-2xl font-bold text-paper-900">Editar Ideia</h3>
+                    <p class="text-[11px] text-paper-800/70 mt-0.5">
+                        Registrada originalmente em <strong>${idea.createdAt}</strong>${idea.updatedAt ? ` • Última edição em <strong>${idea.updatedAt}</strong>` : ''}
+                    </p>
+                </div>
+
+                <form onsubmit="saveEditedIdea(event, '${idea.id}')" class="space-y-3.5 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Título *</label>
+                        <input type="text" id="edit-idea-title" required value="${idea.title.replace(/"/g, '&quot;')}"
+                            class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Resumo</label>
+                        <input type="text" id="edit-idea-summary" value="${(idea.summary || '').replace(/"/g, '&quot;')}"
+                            class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Conteúdo Completo</label>
+                        <textarea id="edit-idea-content" rows="4"
+                            class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900 focus:outline-none focus:ring-2 focus:ring-sage-500/40">${idea.content || idea.summary || ''}</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-paper-900 mb-1">Pasta / Campo</label>
+                            <select id="edit-idea-folder" class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900">
+                                ${folderOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-paper-900 mb-1">Subpasta</label>
+                            <input type="text" id="edit-idea-subfolder" value="${(idea.subfolder || '').replace(/"/g, '&quot;')}" placeholder="Ex: Referências"
+                                class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Link (URL)</label>
+                        <input type="url" id="edit-idea-url" value="${(idea.url || '').replace(/"/g, '&quot;')}" placeholder="https://..."
+                            class="w-full px-3.5 py-2.5 bg-white border border-paper-200 rounded-xl text-sm text-paper-900">
+                    </div>
+
+                    <!-- Interactive Tags Manager -->
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Gerenciar Tags / Palavras-chave</label>
+                        <div id="edit-tags-container" class="flex flex-wrap gap-1.5 mb-2"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="edit-new-tag-input" placeholder="Nova tag..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addEditTag();}"
+                                class="flex-1 px-3 py-2 bg-white border border-paper-200 rounded-xl text-xs">
+                            <button type="button" onclick="addEditTag()" class="px-3 py-2 bg-paper-200 hover:bg-paper-300 text-paper-900 font-semibold rounded-xl text-xs">+ Adicionar Tag</button>
+                        </div>
+                    </div>
+
+                    <!-- Attachment Manager -->
+                    <div>
+                        <label class="block text-xs font-bold text-paper-900 mb-1">Gerenciar Anexo (.html, .pdf, .doc, imagens, áudio/vídeo)</label>
+                        <div id="edit-attachment-box" class="p-3 bg-paper-100 rounded-xl border border-paper-200 flex items-center justify-between gap-2"></div>
+                    </div>
+
+                    <div class="pt-3 border-t border-paper-200 flex items-center justify-end gap-2">
+                        <button type="button" onclick="openDetailModal('${idea.id}')" class="px-4 py-2 bg-paper-200 hover:bg-paper-300 text-paper-900 text-xs font-semibold rounded-xl">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-5 py-2 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            renderEditTagsUI();
+            renderEditAttachmentUI();
+            lucide.createIcons();
+        };
+
+        function renderEditTagsUI() {
+            const container = document.getElementById('edit-tags-container');
+            if (!container) return;
+            container.innerHTML = state.editTagsList.map((tag, idx) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage-500/15 text-sage-800 text-xs font-semibold">
+                    #${tag}
+                    <button type="button" onclick="removeEditTag(${idx})" class="hover:text-rose-600 font-bold ml-0.5">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        window.addEditTag = function() {
+            const input = document.getElementById('edit-new-tag-input');
+            const val = (input.value || '').trim().replace(/^#/, '');
+            if (val && !state.editTagsList.includes(val)) {
+                state.editTagsList.push(val);
+                renderEditTagsUI();
+            }
+            input.value = '';
+        };
+
+        window.removeEditTag = function(index) {
+            state.editTagsList.splice(index, 1);
+            renderEditTagsUI();
+        };
+
+        function renderEditAttachmentUI() {
+            const box = document.getElementById('edit-attachment-box');
+            if (!box) return;
+            if (state.editAttachment) {
+                box.innerHTML = `
+                    <span class="text-xs font-semibold text-paper-900 truncate flex items-center gap-1.5">
+                        <i data-lucide="paperclip" class="w-3.5 h-3.5 text-sage-700 shrink-0"></i> ${state.editAttachment.name}
+                    </span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label class="px-2.5 py-1 bg-white border border-paper-300 rounded-lg text-[11px] font-semibold cursor-pointer hover:bg-paper-50">
+                            Trocar
+                            <input type="file" accept=".html,.htm,.doc,.docx,.txt,.pdf,.jpg,.jpeg,.png,.gif,.mp4,.mp3,text/html,image/*,audio/*,video/*,application/pdf,text/plain" class="hidden" onchange="handleEditAttachmentChange(event)">
+                        </label>
+                        <button type="button" onclick="removeEditAttachment()" class="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-lg text-[11px] font-semibold hover:bg-rose-200">Remover</button>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <span class="text-xs text-paper-800/60">Nenhum arquivo anexado</span>
+                    <label class="px-3 py-1.5 bg-sage-600 text-white rounded-lg text-xs font-semibold cursor-pointer hover:bg-sage-700">
+                        + Subir Arquivo
+                        <input type="file" accept=".html,.htm,.doc,.docx,.txt,.pdf,.jpg,.jpeg,.png,.gif,.mp4,.mp3,text/html,image/*,audio/*,video/*,application/pdf,text/plain" class="hidden" onchange="handleEditAttachmentChange(event)">
+                    </label>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        window.handleEditAttachmentChange = function(event) {
+            const file = event.target.files[0];
+            processFileToAttachment(file, (att) => {
+                state.editAttachment = att;
+                renderEditAttachmentUI();
+            });
+        };
+
+        window.removeEditAttachment = function() {
+            state.editAttachment = null;
+            renderEditAttachmentUI();
+        };
+
+        window.saveEditedIdea = async function(event, ideaId) {
+            event.preventDefault();
+            const idea = state.ideas.find(i => i.id === ideaId);
+            if (!idea) return;
+
+            const newTitle = document.getElementById('edit-idea-title').value.trim();
+            if (!newTitle) return;
+
+            const newFolderId = document.getElementById('edit-idea-folder').value;
+            const newSubfolder = document.getElementById('edit-idea-subfolder').value.trim();
+
+            if (newSubfolder) {
+                const parentFolder = state.folders.find(f => f.id === newFolderId);
+                if (parentFolder) {
+                    if (!parentFolder.subfolders) parentFolder.subfolders = [];
+                    if (!parentFolder.subfolders.includes(newSubfolder)) {
+                        parentFolder.subfolders.push(newSubfolder);
+                        await saveFolderToCloud(parentFolder);
+                    }
+                }
+            }
+
+            const editTimestamp = getFormattedNow();
+            if (!Array.isArray(idea.editHistory)) idea.editHistory = [];
+            idea.editHistory.push(editTimestamp);
+
+            idea.title = newTitle;
+            idea.summary = document.getElementById('edit-idea-summary').value.trim() || newTitle;
+            idea.content = document.getElementById('edit-idea-content').value.trim();
+            idea.folderId = newFolderId;
+            idea.subfolder = newSubfolder;
+            idea.url = document.getElementById('edit-idea-url').value.trim();
+            idea.keywords = [...state.editTagsList];
+            idea.attachment = state.editAttachment || null;
+            idea.image = (state.editAttachment && state.editAttachment.mime.startsWith('image/')) ? state.editAttachment.dataUrl : null;
+            idea.updatedAt = editTimestamp;
+
+            renderAll();
+            openDetailModal(idea.id);
+            await saveIdeaToCloud(idea);
+            showToast(`Alterações salvas! (Editada em ${editTimestamp})`);
+        };
+
+        window.changeIdeaPriority = async function(ideaId, newPriority) {
+            const idea = state.ideas.find(i => i.id === ideaId);
+            if (!idea) return;
+            idea.priority = newPriority;
+            idea.updatedAt = getFormattedNow();
+            renderAll();
+            openDetailModal(ideaId);
+            await saveIdeaToCloud(idea);
+            showToast("Prioridade atualizada e salva!");
+        };
+
+        // Global Ctrl+V (Paste Images & Text/Links) and Direct Drag-and-Drop onto Workspace
+        function initPasteAndDropHandlers() {
+            // Ctrl+V Paste Listener
+            window.addEventListener('paste', async (e) => {
+                const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                if (activeTag === 'input' || activeTag === 'textarea') return;
+
+                const items = (e.clipboardData || window.clipboardData)?.items;
+                if (!items) return;
+
+                for (const item of items) {
+                    if (item.type.startsWith('image/')) {
+                        e.preventDefault();
+                        const file = item.getAsFile();
+                        processFileToAttachment(file, async (att) => {
+                            const targetFolder = state.selectedFolder !== 'all' ? state.selectedFolder : (state.folders[0]?.id || 'criativo');
+                            const newIdea = {
+                                id: 'idea-' + Date.now(),
+                                title: `Print colado (${getFormattedNow().split(' ')[0]})`,
+                                ideaType: 'Arquivo / Mídia',
+                                url: '',
+                                folderId: targetFolder,
+                                subfolder: state.selectedSubfolder || '',
+                                priority: 'livre',
+                                keywords: ['print', 'colado'],
+                                summary: 'Imagem capturada e colada diretamente com Ctrl+V.',
+                                content: 'Imagem capturada e colada diretamente com Ctrl+V.',
+                                createdAt: getFormattedNow(),
+                                updatedAt: null,
+                                editHistory: [],
+                                timestamp: Date.now(),
+                                attachment: att,
+                                image: att.dataUrl
+                            };
+                            state.ideas.unshift(newIdea);
+                            renderAll();
+                            await saveIdeaToCloud(newIdea);
+                            showToast('Print colado com Ctrl+V e salvo no mural!');
+                        });
+                        return;
+                    }
+                }
+
+                // If pasted plain text or URL outside an input
+                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                if (pastedText && pastedText.trim()) {
+                    e.preventDefault();
+                    openCultivateModal();
+                    const trimmed = pastedText.trim();
+                    if (/^https?:\/\//i.test(trimmed)) {
+                        document.getElementById('cult-link').value = trimmed;
+                        document.getElementById('cult-title').value = 'Nova referência colada';
+                    } else {
+                        document.getElementById('cult-title').value = trimmed.slice(0, 65);
+                        document.getElementById('cult-content').value = trimmed;
+                    }
+                    showToast('Texto colado com Ctrl+V no editor!');
+                }
+            });
+
+            // Drag & Drop Files directly onto the page
+            let dragCounter = 0;
+            const overlay = document.getElementById('global-drop-overlay');
+
+            window.addEventListener('dragenter', (e) => {
+                if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+                    dragCounter++;
+                    overlay.classList.remove('hidden');
+                }
+            });
+
+            window.addEventListener('dragleave', () => {
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    overlay.classList.add('hidden');
+                }
+            });
+
+            window.addEventListener('dragover', (e) => {
+                if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+                    e.preventDefault();
+                }
+            });
+
+            window.addEventListener('drop', (e) => {
+                dragCounter = 0;
+                overlay.classList.add('hidden');
+                const files = e.dataTransfer?.files;
+                if (!files || files.length === 0) return;
+
+                e.preventDefault();
+                const file = files[0];
+                processFileToAttachment(file, async (att) => {
+                    const targetFolder = state.selectedFolder !== 'all' ? state.selectedFolder : (state.folders[0]?.id || 'criativo');
+                    const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+                    const newIdea = {
+                        id: 'idea-' + Date.now(),
+                        title: cleanTitle || file.name,
+                        ideaType: 'Arquivo / Mídia',
+                        url: '',
+                        folderId: targetFolder,
+                        subfolder: state.selectedSubfolder || '',
+                        priority: 'livre',
+                        keywords: [file.name.split('.').pop().toLowerCase()],
+                        summary: `Arquivo "${file.name}" adicionado ao Jardim Digital.`,
+                        content: `Arquivo "${file.name}" adicionado via arrastar e soltar.`,
+                        createdAt: getFormattedNow(),
+                        updatedAt: null,
+                        editHistory: [],
+                        timestamp: Date.now(),
+                        attachment: att,
+                        image: att.mime.startsWith('image/') ? att.dataUrl : null
+                    };
+                    state.ideas.unshift(newIdea);
+                    renderAll();
+                    await saveIdeaToCloud(newIdea);
+                    showToast(`Arquivo "${file.name}" plantado no Jardim!`);
+                });
+            });
+        }
+
+        window.removeIdea = async function(ideaId) {
+            state.ideas = state.ideas.filter(i => i.id !== ideaId);
+            closeDetailModal();
+            renderAll();
+            await deleteIdeaFromCloud(ideaId);
+            showToast("Ideia removida do mural.");
+        };
+
+        window.closeDetailModal = function() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        };
+
+        // Tab Switching
+        window.switchTab = function(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('bg-sage-600', 'text-white', 'shadow-sm');
+                el.classList.add('text-paper-800', 'hover:bg-paper-200/60');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-paper-800', 'hover:bg-paper-200/60');
+                activeBtn.classList.add('bg-sage-600', 'text-white', 'shadow-sm');
+            }
+
+            const titles = {
+                postits: 'Mural de Post-its',
+                graph: 'Visão Geral — Grafo de Conexões',
+                grid: 'Todas as Ideias'
+            };
+            document.getElementById('header-title').innerText = titles[tabId] || 'Jardim Digital';
+            applyCurrentView();
+        };
+
+        window.applyCurrentView = function() {
+            if (state.activeTab === 'postits') renderPostits();
+            else if (state.activeTab === 'graph') renderGraphView();
+            else renderGrid();
+        };
+
+        function renderAll() {
+            renderSidebarFolders();
+            applyCurrentView();
+        }
+
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        };
+
+        window.toggleMobileMenu = function() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('fixed');
+            sidebar.classList.toggle('inset-y-0');
+            sidebar.classList.toggle('left-0');
+            if (backdrop) backdrop.classList.toggle('hidden');
+        };
+
+        // Boot App
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupFolderModalPickers();
+            initGraphInteractions();
+            initPasteAndDropHandlers();
+            renderAll();
+            initCloudStorage();
+        });
+    </script>
+</body>
+</html>
